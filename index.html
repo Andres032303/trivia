@@ -77,6 +77,23 @@
             <section id="startScreen" class="screen hidden">
                 <div class="start-layout">
                     <div class="start-left">
+
+                        <!-- Card de perfil de usuario -->
+                        <div class="dashboard-card card-profile">
+                            <div class="card-body">
+                                <div class="profile-container">
+                                    <div id="profileAvatar" class="profile-avatar">?</div>
+                                    <div class="profile-info">
+                                        <span id="profileName" class="profile-name">Invitado</span>
+                                        <div id="profileAchievements" class="profile-achievements">
+                                            <div class="profile-no-achievements">Aún sin logros</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card de configuración de preguntas -->
                         <div class="dashboard-card card-inputs">
                             <div class="card-header">
                                 <i class="fas fa-pencil-alt"></i>
@@ -210,8 +227,8 @@
                             <!-- Card 2: Gráfico de Logros (doughnut chart) -->
                             <div class="dashboard-card card-achievements-chart">
                                 <div class="card-header">
-                                    <span class="card-icon">🏆</span>
-                                    <span class="card-title">Logros</span>
+                                    <i class="fas fa-chart-pie"></i>
+                                    <span class="card-title">Progreso de Logros</span>
                                 </div>
                                 <div class="card-body">
                                     <div id="achievementsChartContainer" class="chart-container hidden">
@@ -224,7 +241,7 @@
                             <!-- Card 3: Gráfico de Progreso -->
                             <div class="dashboard-card card-chart">
                                 <div class="card-header">
-                                    <span class="card-icon">📈</span>
+                                    <i class="fas fa-chart-line"></i>
                                     <span class="card-title">Progreso de Partidas</span>
                                 </div>
                                 <div class="card-body">
@@ -264,8 +281,8 @@
                             <!-- Card 6: Badges de Logros -->
                             <div class="dashboard-card card-achievements">
                                 <div class="card-header">
-                                    <span class="card-icon">🏆</span>
-                                    <span class="card-title">Logros Desbloqueados</span>
+                                    <i class="fas fa-trophy"></i>
+                                    <span class="card-title">Logros</span>
                                 </div>
                                 <div class="card-body">
                                     <div id="achievementsSection" class="achievements-section hidden">

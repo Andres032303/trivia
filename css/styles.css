@@ -1208,6 +1208,85 @@ body {
   background: linear-gradient(90deg, #3b82f6, #6366f1);
 }
 
+/* ===== CARD DE PERFIL DE USUARIO ===== */
+.card-profile {
+  margin-bottom: 1rem;
+}
+
+.card-profile .card-body {
+  padding: 0.6rem 1rem;
+}
+
+.profile-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  font-family: var(--font-sans);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: transform var(--transition-premium);
+}
+
+.profile-avatar:hover {
+  transform: scale(1.05);
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.profile-achievements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.profile-achievement-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+  animation: badgePop 0.35s var(--bounce);
+}
+
+.profile-no-achievements {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 .dashboard-card:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   transform: translateY(-2px);
@@ -1684,18 +1763,17 @@ body {
 }
 
 .ranking-achievement-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.1rem 0.45rem;
-  font-size: 0.6rem;
-  font-weight: 600;
-  color: #475569;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  white-space: nowrap;
-  transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.7rem;
+    background: linear-gradient(91deg, #FFC107, #FF9800);
+    border: 1px solid #FF9800;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    /* font-weight: 600; */
+    color: #7e4c00;
+    animation: badgePop 0.4s var(--bounce);
 }
 
 .ranking-achievement-badge:hover {

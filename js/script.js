@@ -1722,7 +1722,89 @@ async function fetchAndRenderRanking() {
 	}
 }
 
+// =============================================
+// Card de Perfil de Usuario
+// =============================================
+
+function getInitials(name) {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
+}
+
+function getAvatarColor(name) {
+  if (!name) return "#3b82f6";
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash) % 360;
+  return `hsl(${hue}, 55%, 50%)`;
+}
+
+async function renderProfileCard() {
+  const avatarEl = document.getElementById("profileAvatar");
+  const nameEl = document.getElementById("profileName");
+  const achievementsEl = document.getElementById("profileAchievements");
+  if (!avatarEl || !nameEl || !achievementsEl) return;
+
+  const user = AuthManager.currentUser;
+  if (!user) {
+    avatarEl.textContent = "?";
+    avatarEl.style.background = "#94a3b8";
+    nameEl.textContent = "Invitado";
+    achievementsEl.innerHTML = '<div class="profile-no-achievements">Inicia sesión para ver tu perfil</div>';
+    return;
+  }
+
+  // Avatar
+  const initials = getInitials(user.username);
+  avatarEl.textContent = initials;
+  avatarEl.style.background = getAvatarColor(user.username);
+
+  // Nombre
+  nameEl.textContent = user.username;
+
+  // Logros (últimos 3)
+  try {
+    const achievements = await DB.getAchievements();
+    if (achievements && achievements.length > 0) {
+      // Ordenar por unlockedAt descendente y tomar los 3 más recientes
+      const sorted = [...achievements].sort((a, b) => {
+        const dateA = new Date(a.unlockedAt || 0);
+        const dateB = new Date(b.unlockedAt || 0);
+        return dateB - dateA;
+      });
+      const last3 = sorted.slice(0, 3);
+      achievementsEl.innerHTML = "";
+      last3.forEach((ach) => {
+        const achDef = ACHIEVEMENTS.find((a) => a.id === ach.id);
+        if (achDef) {
+          const item = document.createElement("span");
+          item.className = "profile-achievement-item";
+          item.innerHTML = `${achDef.icon} ${achDef.name}`;
+          achievementsEl.appendChild(item);
+        } else {
+          const item = document.createElement("span");
+          item.className = "profile-achievement-item";
+          item.textContent = `🏅 ${ach.id}`;
+          achievementsEl.appendChild(item);
+        }
+      });
+    } else {
+      achievementsEl.innerHTML = '<div class="profile-no-achievements">Aún sin logros</div>';
+    }
+  } catch (e) {
+    console.warn("Error al cargar logros para perfil:", e);
+    achievementsEl.innerHTML = '<div class="profile-no-achievements">Error al cargar logros</div>';
+  }
+}
+
 function afterLogin() {
+	renderProfileCard();
 	renderHistory();
 	renderAchievements();
 	fetchAndRenderRanking();

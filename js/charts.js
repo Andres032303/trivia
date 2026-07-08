@@ -53,7 +53,7 @@ window.renderHistoryChart = async function () {
 
   container.classList.remove("hidden");
   window.chartInstance = new Chart(canvas, {
-    type: "bar",
+    type: "line",
     data: {
       labels,
       datasets: [
@@ -62,15 +62,19 @@ window.renderHistoryChart = async function () {
           data: percentages,
           backgroundColor: colors,
           borderColor: colors,
-          borderWidth: 1,
-          borderRadius: 4,
-          barPercentage: 0.6,
+          borderWidth: 2,
+          tension: 0.4,
+          pointRadius: 5,
+          pointBackgroundColor: colors,
+          pointBorderColor: colors,
+          pointHoverRadius: 7,
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      clip: false,
       plugins: {
         title: {
           display: false,
@@ -96,7 +100,7 @@ window.renderHistoryChart = async function () {
       scales: {
         y: {
           beginAtZero: true,
-          max: 100,
+          max: 105,
           ticks: {
             callback: (v) => v + "%",
             font: { size: 10 },
