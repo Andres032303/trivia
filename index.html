@@ -195,7 +195,8 @@
 
         <main id="mainContent">
             <!-- Pantalla de Login -->
-            <section id="loginScreen">
+        <section id="loginScreen">
+            <div class="login-layout">
                 <div class="login-container">
                     <h2>Bienvenido</h2>
                     <p class="login-subtitle">Inicia sesión o regístrate para jugar</p>
@@ -221,7 +222,16 @@
                         <button id="loginSubmitBtn" class="btn-primary">Iniciar sesión</button>
                     </div>
                 </div>
-            </section>
+
+                <div id="rankingPanel" class="ranking-panel">
+                    <h3 class="ranking-title">🏆 Ranking Global</h3>
+                    <p class="ranking-subtitle">Top jugadores con más logros</p>
+                    <div id="rankingList" class="ranking-list">
+                        <div class="ranking-loading">Cargando ranking...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
             <!-- Pantalla de inicio (juego) -->
             <section id="startScreen" class="screen hidden">

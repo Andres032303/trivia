@@ -426,6 +426,52 @@ app.post("/api/settings", requireAuth, (req, res) => {
 });
 
 // =============================================
+// API - Ranking global (público, sin autenticación)
+// =============================================
+
+// GET /api/ranking - Top 5 jugadores con más logros
+app.get("/api/ranking", (req, res) => {
+  try {
+    // Obtener los 5 usuarios con más logros
+    const topUsers = db.prepare(`
+      SELECT u.id, u.username, COUNT(a.id) as achievementCount
+      FROM users u
+      INNER JOIN achievements a ON a.userId = u.id
+      GROUP BY u.id, u.username
+      ORDER BY achievementCount DESC, u.username ASC
+      LIMIT 5
+    `).all();
+
+    // Para cada usuario, obtener sus 3 logros más recientes
+    const ranking = topUsers.map((user, index) => {
+      const achievements = db.prepare(`
+        SELECT id, unlockedAt
+        FROM achievements
+        WHERE userId = ?
+        ORDER BY unlockedAt DESC
+        LIMIT 3
+      `).all(user.id);
+
+      return {
+        position: index + 1,
+        userId: user.id,
+        username: user.username,
+        achievementCount: user.achievementCount,
+        topAchievements: achievements.map(a => ({
+          id: a.id,
+          unlockedAt: a.unlockedAt
+        }))
+      };
+    });
+
+    res.json(ranking);
+  } catch (err) {
+    console.error("Error GET /api/ranking:", err);
+    res.status(500).json({ error: "Error al obtener ranking" });
+  }
+});
+
+// =============================================
 // API - Health check (público)
 // =============================================
 

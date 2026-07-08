@@ -1485,16 +1485,93 @@ async function handleLogin() {
  }
 }
 
+// =============================================
+// Ranking global
+// =============================================
+
+async function fetchAndRenderRanking() {
+	const rankingList = document.getElementById("rankingList");
+	if (!rankingList) return;
+
+	try {
+		const response = await fetch("/api/ranking");
+		if (!response.ok) throw new Error("Error al obtener ranking");
+		const ranking = await response.json();
+
+		if (!ranking || ranking.length === 0) {
+			rankingList.innerHTML = '<div class="ranking-empty">Aún no hay jugadores con logros.</div>';
+			return;
+		}
+
+		rankingList.innerHTML = "";
+		ranking.forEach((player) => {
+			const item = document.createElement("div");
+			item.className = `ranking-item pos-${player.position}`;
+
+			// Posición
+			const posDiv = document.createElement("div");
+			posDiv.className = "ranking-position";
+			posDiv.textContent = player.position;
+
+			// Info
+			const infoDiv = document.createElement("div");
+			infoDiv.className = "ranking-info";
+
+			const nameSpan = document.createElement("span");
+			nameSpan.className = "ranking-username";
+			nameSpan.textContent = player.username;
+
+			const countSpan = document.createElement("span");
+			countSpan.className = "ranking-count";
+			countSpan.textContent = `${player.achievementCount} logro${player.achievementCount !== 1 ? "s" : ""}`;
+
+			infoDiv.appendChild(nameSpan);
+			infoDiv.appendChild(countSpan);
+
+			// Logros (top 3)
+			if (player.topAchievements && player.topAchievements.length > 0) {
+				const achContainer = document.createElement("div");
+				achContainer.className = "ranking-achievements";
+
+				player.topAchievements.forEach((ach) => {
+					const achDef = typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.find((a) => a.id === ach.id) : null;
+					const badge = document.createElement("span");
+					badge.className = "ranking-achievement-badge";
+					if (achDef) {
+						badge.innerHTML = `<span class="ach-icon">${achDef.icon}</span> ${achDef.name}`;
+					} else {
+						badge.innerHTML = `<span class="ach-icon">🏅</span> ${ach.id}`;
+					}
+					achContainer.appendChild(badge);
+				});
+
+				infoDiv.appendChild(achContainer);
+			}
+
+			item.appendChild(posDiv);
+			item.appendChild(infoDiv);
+			rankingList.appendChild(item);
+		});
+	} catch (err) {
+		console.warn("Error al cargar ranking:", err);
+		if (rankingList) {
+			rankingList.innerHTML = '<div class="ranking-error">⚠️ Servidor no disponible</div>';
+		}
+	}
+}
+
 function afterLogin() {
- renderHistory();
- renderAchievements();
- SoundState.init();
- switchInputMode("dual");
+	renderHistory();
+	renderAchievements();
+	fetchAndRenderRanking();
+	SoundState.init();
+	switchInputMode("dual");
 }
 
 async function handleLogout() {
  await AuthManager.logout();
  AuthManager.showLoginScreen();
+ fetchAndRenderRanking();
  DOM.loginUsername.value = "";
  DOM.loginPassword.value = "";
  showLoginError("");
@@ -1593,22 +1670,25 @@ async function bootstrap() {
 
  setupEventListeners();
 
- // Verificar si hay sesión activa
- try {
-  const user = await AuthManager.checkSession();
-  if (user) {
-   console.log(`👤 Sesión activa: ${user.username}`);
-   AuthManager.showApp();
-   afterLogin();
-  } else {
+  // Cargar ranking global (incluso antes de login)
+  fetchAndRenderRanking();
+
+  // Verificar si hay sesión activa
+  try {
+   const user = await AuthManager.checkSession();
+   if (user) {
+    console.log(`👤 Sesión activa: ${user.username}`);
+    AuthManager.showApp();
+    afterLogin();
+   } else {
+    AuthManager.showLoginScreen();
+    setLoginMode("login");
+   }
+  } catch (e) {
+   console.warn("No se pudo verificar sesión, mostrando login:", e);
    AuthManager.showLoginScreen();
    setLoginMode("login");
   }
- } catch (e) {
-  console.warn("No se pudo verificar sesión, mostrando login:", e);
-  AuthManager.showLoginScreen();
-  setLoginMode("login");
- }
 }
 
 document.addEventListener("DOMContentLoaded", bootstrap);

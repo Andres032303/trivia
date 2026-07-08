@@ -935,7 +935,7 @@ body {
 }
 
 .achievement-timeline-icon {
-  font-size: 1.3rem;
+  font-size: 0.8rem;
   flex-shrink: 0;
   width: 32px;
   text-align: center;
@@ -950,7 +950,7 @@ body {
 }
 
 .achievement-timeline-name {
-  font-weight: 700;
+  /* font-weight: 700; */
   font-size: 0.82rem;
   color: var(--text-primary);
 }
@@ -983,6 +983,183 @@ body {
   font-family: var(--font-mono);
 }
 
+/* ===== RANKING PANEL (Login Screen) ===== */
+.login-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  max-width: 850px;
+  width: 100%;
+}
+
+.ranking-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-lg, 12px);
+  padding: 2rem 1.5rem;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+  animation: screenFadeIn 0.35s ease;
+  animation-delay: 0.15s;
+  animation-fill-mode: both;
+}
+
+.ranking-title {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.ranking-subtitle {
+  text-align: center;
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 0.75rem;
+  color: var(--text-muted, #94a3b8);
+  margin-bottom: 1.2rem;
+}
+
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ranking-loading,
+.ranking-empty,
+.ranking-error {
+  text-align: center;
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted, #94a3b8);
+  padding: 0.5rem;
+}
+
+.ranking-error {
+  color: var(--accent-red, #dc2626);
+}
+
+.ranking-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--bg-tertiary, #f1f5f9);
+  border-radius: var(--radius, 8px);
+  border-left: 3px solid var(--border-color, #e2e8f0);
+  animation: messageIn 0.25s ease;
+  transition: all 0.2s ease;
+}
+
+.ranking-item:hover {
+  transform: translateX(3px);
+  border-left-color: var(--accent-blue, #3b82f6);
+}
+
+.ranking-item.pos-1 {
+  border-left-color: #f59e0b;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
+
+.ranking-item.pos-2 {
+  border-left-color: #94a3b8;
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+}
+
+.ranking-item.pos-3 {
+  border-left-color: #d97706;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
+
+.ranking-position {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--text-muted, #94a3b8);
+}
+
+.ranking-item.pos-1 .ranking-position {
+  background: #f59e0b;
+  font-size: 0.85rem;
+}
+
+.ranking-item.pos-2 .ranking-position {
+  background: #64748b;
+}
+
+.ranking-item.pos-3 .ranking-position {
+  background: #d97706;
+}
+
+.ranking-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ranking-username {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.ranking-count {
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 0.7rem;
+  color: var(--accent-blue, #3b82f6);
+  font-weight: 600;
+}
+
+.ranking-achievements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+.ranking-achievement-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.ranking-achievement-badge .ach-icon {
+  font-size: 0.7rem;
+}
+
+/* Responsive ranking */
+@media (max-width: 768px) {
+  .login-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .ranking-panel {
+    padding: 1.5rem 1rem;
+  }
+}
+
 /* ===== LOGROS / ACHIEVEMENTS ===== */
 .achievements-section {
   padding-top: 0.8rem;
@@ -1005,13 +1182,15 @@ body {
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
+  max-height: 213px;
+  overflow-y: auto;
 }
 
 .achievement-badge {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.3rem 0.7rem;
+  padding: 0.1rem 0.7rem;
   background: linear-gradient(135deg, #fef3c7, #fde68a);
   border: 1px solid #f59e0b;
   border-radius: 20px;
