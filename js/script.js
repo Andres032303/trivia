@@ -522,6 +522,11 @@ const DOM = {
   // Achievements chart
   achievementsChartContainer: document.getElementById("achievementsChartContainer"),
   achievementsChart: document.getElementById("achievementsChart"),
+  // Dashboard badges
+  badgeStreak: document.getElementById("badgeStreak"),
+  badgeLevel: document.getElementById("badgeLevel"),
+  badgeGames: document.getElementById("badgeGames"),
+  badgeBestStreak: document.getElementById("badgeBestStreak"),
 };
 
 let isPaused = false;
@@ -1085,6 +1090,29 @@ function handleUserAnswer(userAnswerText) {
 }
 
 // =============================================
+// Dashboard Badges
+// =============================================
+
+async function updateDashboardBadges() {
+  // Actualizar badges del dashboard con datos del jugador
+  const level = getLevel(StateManager.currentStreak || 0);
+  if (DOM.badgeStreak) DOM.badgeStreak.textContent = `🔥 ${StateManager.currentStreak || 0}`;
+  if (DOM.badgeLevel) DOM.badgeLevel.textContent = `${level.icon} ${level.name}`;
+
+  // Obtener partidas totales y mejor racha desde el historial
+  try {
+    const history = await getHistory();
+    const totalGames = history.length;
+    const bestStreak = Math.max(...history.map(e => e.bestStreak || 0), StateManager.bestStreak || 0);
+    if (DOM.badgeGames) DOM.badgeGames.textContent = `🎮 ${totalGames}`;
+    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `🏅 ${bestStreak}`;
+  } catch {
+    if (DOM.badgeGames) DOM.badgeGames.textContent = `🎮 0`;
+    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `🏅 0`;
+  }
+}
+
+// =============================================
 // Historial
 // =============================================
 
@@ -1474,6 +1502,7 @@ async function restartApp() {
  clearSuggestionButtons(); showScreen("start"); DOM.questionsInput.focus();
  await renderHistory(); await renderAchievements();
  await renderWrongAnswers();
+ await updateDashboardBadges();
 }
 
 // =============================================
@@ -1677,6 +1706,7 @@ function afterLogin() {
 	SoundState.init();
 	switchInputMode("dual");
 	renderWrongAnswers();
+	updateDashboardBadges();
 }
 
 async function handleLogout() {
@@ -1702,6 +1732,7 @@ function closeResultScreen() {
  renderHistory();
  renderAchievements();
  renderWrongAnswers();
+ updateDashboardBadges();
 }
 
 function setupEventListeners() {

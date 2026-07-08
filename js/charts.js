@@ -48,7 +48,7 @@ window.renderHistoryChart = async function () {
   });
   const percentages = chartData.map((entry) => entry.percentage);
   const colors = chartData.map((entry) =>
-    entry.isVictory ? "#6cc08a" : "#d87575"
+    entry.isVictory ? "#4ade80" : "#f87171"
   );
 
   container.classList.remove("hidden");
@@ -75,7 +75,7 @@ window.renderHistoryChart = async function () {
         title: {
           display: true,
           text: "📊 Progreso de partidas",
-          color: "#0f172a",
+          color: "#e2e8f0",
           font: { size: 14, weight: "bold" },
           padding: { bottom: 12 },
         },
@@ -101,7 +101,7 @@ window.renderHistoryChart = async function () {
             callback: (v) => v + "%",
             font: { size: 10 },
           },
-          grid: { color: "rgba(0,0,0,0.06)" },
+          grid: { color: "rgba(255,255,255,0.06)" },
         },
         x: {
           ticks: {
@@ -270,8 +270,8 @@ window.renderAchievementsChart = async function () {
       datasets: [
        {
         data: [unlockedCount, lockedCount],
-        backgroundColor: ["#6cc08a", "#e2e8f0"],
-        borderColor: ["#4a9e6a", "#cbd5e1"],
+        backgroundColor: ["#4ade80", "#3a3f47"],
+        borderColor: ["#16a34a", "#4a4d57"],
         borderWidth: 2,
         hoverOffset: 8,
        },
@@ -285,7 +285,7 @@ window.renderAchievementsChart = async function () {
        title: {
         display: true,
         text: `🏆 Logros: ${unlockedCount}/${totalAchievements}`,
-        color: "#0f172a",
+        color: "#e2e8f0",
         font: { size: 13, weight: "bold" },
         padding: { bottom: 8 },
        },
