@@ -1,13 +1,13 @@
 const TIME_LIMIT = 15;
 
 const LEVELS = [
- { minStreak: 0, name: "Novato", icon: "⭐" },
- { minStreak: 3, name: "Aprendiz", icon: "🌟" },
- { minStreak: 5, name: "Conocedor", icon: "🔥" },
- { minStreak: 8, name: "Experto", icon: "💎" },
- { minStreak: 12, name: "Maestro", icon: "👑" },
- { minStreak: 16, name: "Genio", icon: "🧠" },
- { minStreak: 20, name: "Leyenda", icon: "🏆" },
+ { minStreak: 0, name: "Novato", icon: '<i class="fas fa-star progress-icon"></i>' },
+ { minStreak: 3, name: "Aprendiz", icon: '<i class="fas fa-star progress-icon"></i>' },
+ { minStreak: 5, name: "Conocedor", icon: '<i class="fas fa-fire progress-icon"></i>' },
+ { minStreak: 8, name: "Experto", icon: '<i class="fas fa-gem progress-icon"></i>' },
+ { minStreak: 12, name: "Maestro", icon: '<i class="fas fa-crown progress-icon"></i>' },
+ { minStreak: 16, name: "Genio", icon: '<i class="fas fa-brain progress-icon"></i>' },
+ { minStreak: 20, name: "Leyenda", icon: '<i class="fas fa-trophy progress-icon"></i>' },
 ];
 
 function getLevel(streak) {
@@ -965,7 +965,7 @@ function handleTimeOut() {
 function updateStreakAndLevel() {
  const level = getLevel(StateManager.currentStreak);
  DOM.streakDisplay.textContent = `🔥 ${StateManager.currentStreak}`;
- DOM.levelDisplay.textContent = `${level.icon} ${level.name}`;
+ DOM.levelDisplay.innerHTML = `${level.icon} ${level.name}`;
 }
 
 function updateStats() {
@@ -1096,19 +1096,42 @@ function handleUserAnswer(userAnswerText) {
 async function updateDashboardBadges() {
   // Actualizar badges del dashboard con datos del jugador
   const level = getLevel(StateManager.currentStreak || 0);
-  if (DOM.badgeStreak) DOM.badgeStreak.textContent = `🔥 ${StateManager.currentStreak || 0}`;
-  if (DOM.badgeLevel) DOM.badgeLevel.textContent = `${level.icon} ${level.name}`;
+  if (DOM.badgeStreak) DOM.badgeStreak.textContent = ` ${StateManager.currentStreak || 0}`;
+  
+  // Actualizar badge de nivel manteniendo el icono como elemento hermano separado
+  if (DOM.badgeLevel) {
+    DOM.badgeLevel.textContent = level.name;
+    // Actualizar el <i class="progress-icon"> hermano dentro del badge-level
+    const badgeLevelItem = document.querySelector('.badge-item.badge-level');
+    if (badgeLevelItem) {
+      // Extraer las clases del icono desde level.icon HTML
+      const temp = document.createElement('div');
+      temp.innerHTML = level.icon;
+      const newIcon = temp.querySelector('i');
+      if (newIcon) {
+        let iconEl = badgeLevelItem.querySelector('.progress-icon');
+        if (iconEl) {
+          iconEl.className = newIcon.className;
+        } else {
+          // Si no existe el icono, crearlo
+          iconEl = document.createElement('i');
+          iconEl.className = newIcon.className;
+          badgeLevelItem.appendChild(iconEl);
+        }
+      }
+    }
+  }
 
   // Obtener partidas totales y mejor racha desde el historial
   try {
     const history = await getHistory();
     const totalGames = history.length;
     const bestStreak = Math.max(...history.map(e => e.bestStreak || 0), StateManager.bestStreak || 0);
-    if (DOM.badgeGames) DOM.badgeGames.textContent = `🎮 ${totalGames}`;
-    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `🏅 ${bestStreak}`;
+    if (DOM.badgeGames) DOM.badgeGames.textContent = `${totalGames}`;
+    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `${bestStreak}`;
   } catch {
-    if (DOM.badgeGames) DOM.badgeGames.textContent = `🎮 0`;
-    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `🏅 0`;
+    if (DOM.badgeGames) DOM.badgeGames.textContent = `0`;
+    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `0`;
   }
 }
 
@@ -1299,7 +1322,7 @@ async function endGame() {
   DOM.resultTitle.className = `result-title ${isVictory ? "victory" : "defeat"}`;
   DOM.resultScore.textContent = `${score} / ${total} — ${Math.round(percentage)}%`;
   let msg = isVictory ? "¡Tu resultado es increíble! Has demostrado un conocimiento sólido y preciso." : "Tu resultado no es el esperado. Revisa tus conocimientos y vuelve a intentarlo.";
-  if (StateManager.bestStreak >= 3) msg += `\nMejor racha: ${StateManager.bestStreak} aciertos consecutivos (${bestLevel.icon} ${bestLevel.name}).`;
+  if (StateManager.bestStreak >= 3) msg += `\nMejor racha: ${StateManager.bestStreak} aciertos consecutivos (${bestLevel.name}).`;
   DOM.resultMessage.textContent = msg;
   // Recolectar datos para achievements
   const isZeroScore = percentage === 0;
@@ -1492,8 +1515,8 @@ function initGame() {
 async function restartApp() {
  StateManager.reset(); isPaused = false;
  DOM.chatContainer.innerHTML = "";
- DOM.progressBar.style.width = "0%"; DOM.scoreDisplay.textContent = "🎯 0"; DOM.streakDisplay.textContent = "🔥 0";
- DOM.levelDisplay.textContent = "⭐ Novato"; DOM.timerDisplay.textContent = "⏱️ 15s";
+ DOM.progressBar.style.width = "0%"; DOM.scoreDisplay.textContent = "🎯 0"; DOM.streakDisplay.textContent = "0";
+ DOM.levelDisplay.textContent = "Novato"; DOM.timerDisplay.textContent = "⏱️ 15s";
  DOM.timerDisplay.classList.remove("warning","danger"); DOM.timerBar.classList.remove("warning","danger");
  DOM.timerBar.style.width = "100%"; DOM.progressDisplay.textContent = "📄 0 / 0";
  document.getElementById("skipBtn").classList.add("hidden");

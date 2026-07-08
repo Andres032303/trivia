@@ -16,172 +16,12 @@
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='78'>⭐</text></svg>"
         type="image/svg+xml">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+            integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
+            crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="css/styles.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <style>
-        /* Estilos para pantalla de login (inline para que se vean bien) */
-        #loginScreen {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 60vh;
-            padding: 1rem;
-        }
-
-        #loginScreen.hidden {
-            display: none !important;
-        }
-
-        .login-container {
-            background: #262932;
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: var(--radius-lg, 12px);
-            padding: 2.5rem 2rem;
-            max-width: 400px;
-            width: 100%;
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
-            animation: screenFadeIn 0.35s ease;
-        }
-
-        .login-container h2 {
-            text-align: center;
-            margin-bottom: 0.5rem;
-            font-size: 1.6rem;
-        }
-
-        .login-container .login-subtitle {
-            text-align: center;
-            font-family: var(--font-mono, 'Victor Mono', 'Courier New', 'Consolas', monospace);
-            font-size: 0.8rem;
-            color: var(--text-muted, #94a3b8);
-            margin-bottom: 1.5rem;
-        }
-
-        .login-tabs {
-            display: flex;
-            gap: 0;
-            margin-bottom: 1.2rem;
-            border-radius: var(--radius, 8px);
-            overflow: hidden;
-            border: 1px solid var(--border-color, #e2e8f0);
-        }
-
-        .login-tab {
-            flex: 1;
-            padding: 0.6rem;
-            text-align: center;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-            background: var(--bg-tertiary, #f1f5f9);
-            border: none;
-            transition: all 0.2s ease;
-            color: var(--text-secondary, #475569);
-        }
-
-        .login-tab.active {
-            background: var(--accent-blue, #3b82f6);
-            color: #fff;
-        }
-
-        .login-form {
-            display: flex;
-            flex-direction: column;
-            gap: 0.8rem;
-        }
-
-        .login-form .input-group {
-            margin-bottom: 0;
-        }
-
-        .login-form input {
-            width: 100%;
-            padding: 0.7rem 0.8rem;
-            font-family: var(--font-sans, 'Segoe UI', sans-serif);
-            font-size: 0.9rem;
-            color: var(--text-primary, #0f172a);
-            background: var(--bg-secondary, #fff);
-            border: 1px solid var(--border-color, #e2e8f0);
-            border-radius: var(--radius, 8px);
-            outline: none;
-            transition: border 0.2s ease;
-            box-sizing: border-box;
-        }
-
-        .login-form input:focus {
-            border-color: var(--accent-blue, #3b82f6);
-        }
-
-        .login-error {
-            min-height: 1.5rem;
-            font-size: 0.85rem;
-            color: var(--accent-red, #dc2626);
-            text-align: center;
-            font-family: var(--font-mono, 'Victor Mono', 'Courier New', 'Consolas', monospace);
-            font-weight: 600;
-        }
-
-        .login-error:empty {
-            display: none;
-        }
-
-        .login-success {
-            font-size: 0.85rem;
-            color: var(--accent-green, #16a34a);
-            text-align: center;
-            font-weight: 600;
-            min-height: 1.5rem;
-        }
-
-        .login-success:empty {
-            display: none;
-        }
-
-        .login-container .btn-primary {
-            margin-top: 0.3rem;
-        }
-
-        /* Botón de cerrar sesión en header */
-        #logoutBtn {
-            background: none;
-            border: 1px solid var(--accent-red, #dc2626);
-            color: var(--accent-red, #dc2626);
-            padding: 0.3rem 1rem;
-            border-radius: var(--radius, 8px);
-            cursor: pointer;
-            font-size: 0.8rem;
-            /* font-weight: 600; */
-            font-family: var(--font-sans, 'Segoe UI', sans-serif);
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-
-        #logoutBtn:hover {
-            background: var(--accent-red, #dc2626);
-            color: #fff;
-        }
-
-        #logoutBtn.hidden {
-            display: none;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .header-top h1 {
-            margin: 0;
-        }
-
-
-    </style>
 </head>
 
 <body>
@@ -189,7 +29,7 @@
         <header id="appHeader">
             <div class="header-top">
                 <h1>Trivia Chat</h1>
-                <button id="logoutBtn" class="hidden" title="Cerrar sesión">🚪 Salir</button>
+                <button id="logoutBtn" class="hidden" title="Cerrar sesión"><i class="fas fa-door-open"></i> Salir</button>
             </div>
         </header>
 
@@ -224,7 +64,7 @@
                 </div>
 
                 <div id="rankingPanel" class="ranking-panel">
-                    <h3 class="ranking-title">🏆 Ranking Global</h3>
+                    <h3 class="ranking-title"><i class="fas fa-trophy" style="color: #f59e0b;font-size: 1.9rem;"></i> Ranking Global</h3>
                     <p class="ranking-subtitle">Top jugadores con más logros</p>
                     <div id="rankingList" class="ranking-list">
                         <div class="ranking-loading">Cargando ranking...</div>
@@ -239,7 +79,7 @@
                     <div class="start-left">
                         <div class="dashboard-card card-inputs">
                             <div class="card-header">
-                                <span class="card-icon">✏️</span>
+                                <i class="fas fa-pencil-alt"></i>
                                 <span class="card-title">Configuración de Preguntas</span>
                             </div>
                             <div class="card-body">
@@ -342,26 +182,26 @@
                             <!-- Card 1: Progreso y Nivel (Badges) -->
                             <div class="dashboard-card card-progress">
                                 <div class="card-header">
-                                    <span class="card-icon">📊</span>
+                                    <i class="fas fa-signal"></i>
                                     <span class="card-title">Progreso y Nivel</span>
                                 </div>
                                 <div class="card-body">
                                     <div id="levelBadges" class="level-badges">
                                         <div class="badge-item badge-streak">
                                             <span class="badge-label">Racha</span>
-                                            <span id="badgeStreak" class="badge-value">🔥 0</span>
+                                            <span id="badgeStreak" class="badge-value">0</span><i class="fas fa-fire progress-icon"></i>
                                         </div>
                                         <div class="badge-item badge-level">
                                             <span class="badge-label">Nivel</span>
-                                            <span id="badgeLevel" class="badge-value">⭐ Novato</span>
+                                            <span id="badgeLevel" class="badge-value">Novato</span>
                                         </div>
                                         <div class="badge-item badge-games">
                                             <span class="badge-label">Partidas</span>
-                                            <span id="badgeGames" class="badge-value">🎮 0</span>
+                                            <span id="badgeGames" class="badge-value">0</span><i class="fas fa-gamepad progress-icon"></i>
                                         </div>
                                         <div class="badge-item badge-beststreak">
                                             <span class="badge-label">Mejor racha</span>
-                                            <span id="badgeBestStreak" class="badge-value">🏅 0</span>
+                                            <span id="badgeBestStreak" class="badge-value"> 0</span><i class="fas fa-medal progress-icon"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -370,7 +210,7 @@
                             <!-- Card 2: Historial -->
                             <div class="dashboard-card card-history">
                                 <div class="card-header">
-                                    <span class="card-icon">📜</span>
+                                    <i class="fas fa-history"></i>
                                     <span class="card-title">Historial</span>
                                 </div>
                                 <div class="card-body">
@@ -381,14 +221,14 @@
                             <!-- Card 3: Errores Frecuentes -->
                             <div class="dashboard-card card-errors">
                                 <div class="card-header">
-                                    <span class="card-icon">❌</span>
+                                    <i class="fas fa-exclamation-triangle"></i>
                                     <span class="card-title">Errores Frecuentes</span>
                                 </div>
                                 <div class="card-body">
                                     <div id="wrongAnswersSection" class="wrong-section hidden">
                                         <p class="wrong-summary" id="wrongAnswersCount">0 preguntas (0 errores)</p>
                                         <div id="wrongAnswersList" class="wrong-list"></div>
-                                        <button id="practiceWrongBtn" class="btn-practice-wrong">📚 Repasar preguntas difíciles</button>
+                                        <button id="practiceWrongBtn" class="btn-practice-wrong"><i class="fas fa-undo"></i> Repasar preguntas difíciles</button>
                                     </div>
                                     <div id="wrongAnswersPlaceholder" class="card-placeholder">Aún no hay errores registrados.</div>
                                 </div>
@@ -484,7 +324,7 @@
         </main>
 
         <footer id="appFooter">
-            <p>Trivia Chat &mdash; Modo preguntas con sugerencias</p>
+            <p>Trivia Chat 2026</p>
         </footer>
     </div>
 
