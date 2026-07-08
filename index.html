@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Chat</title>
+    <meta name="description"
+        content="Trivia Chat — Pon a prueba tus conocimientos con preguntas personalizadas. Modo multirrespuesta con temporizador y sistema de rachas.">
+    <meta name="keywords" content="trivia, preguntas, respuestas, juego, conocimiento, chat">
+    <meta name="author" content="Trivia Chat">
+    <meta property="og:title" content="Trivia Chat">
+    <meta property="og:description"
+        content="Pon a prueba tus conocimientos con preguntas personalizadas. ¡Rachas, niveles y diversión!">
+    <meta property="og:type" content="website">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='78'>⭐</text></svg>"
+        type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* Estilos para pantalla de login (inline para que se vean bien) */
+        #loginScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            padding: 1rem;
+        }
+
+        #loginScreen.hidden {
+            display: none !important;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius-lg, 12px);
+            padding: 2.5rem 2rem;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+            animation: screenFadeIn 0.35s ease;
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-size: 1.6rem;
+        }
+
+        .login-container .login-subtitle {
+            text-align: center;
+            font-family: 'Courier New', 'Consolas', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted, #94a3b8);
+            margin-bottom: 1.5rem;
+        }
+
+        .login-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.2rem;
+            border-radius: var(--radius, 8px);
+            overflow: hidden;
+            border: 1px solid var(--border-color, #e2e8f0);
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 0.6rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: var(--bg-tertiary, #f1f5f9);
+            border: none;
+            transition: all 0.2s ease;
+            color: var(--text-secondary, #475569);
+        }
+
+        .login-tab.active {
+            background: var(--accent-blue, #3b82f6);
+            color: #fff;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .login-form .input-group {
+            margin-bottom: 0;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 0.7rem 0.8rem;
+            font-family: var(--font-sans, 'Segoe UI', sans-serif);
+            font-size: 0.9rem;
+            color: var(--text-primary, #0f172a);
+            background: var(--bg-secondary, #fff);
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: var(--radius, 8px);
+            outline: none;
+            transition: border 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .login-form input:focus {
+            border-color: var(--accent-blue, #3b82f6);
+        }
+
+        .login-error {
+            min-height: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--accent-red, #dc2626);
+            text-align: center;
+            font-family: 'Courier New', 'Consolas', monospace;
+            font-weight: 600;
+        }
+
+        .login-error:empty {
+            display: none;
+        }
+
+        .login-success {
+            font-size: 0.85rem;
+            color: var(--accent-green, #16a34a);
+            text-align: center;
+            font-weight: 600;
+            min-height: 1.5rem;
+        }
+
+        .login-success:empty {
+            display: none;
+        }
+
+        .login-container .btn-primary {
+            margin-top: 0.3rem;
+        }
+
+        /* Botón de cerrar sesión en header */
+        #logoutBtn {
+            background: none;
+            border: 1px solid var(--accent-red, #dc2626);
+            color: var(--accent-red, #dc2626);
+            padding: 0.3rem 1rem;
+            border-radius: var(--radius, 8px);
+            cursor: pointer;
+            font-size: 0.8rem;
+            /* font-weight: 600; */
+            font-family: var(--font-sans, 'Segoe UI', sans-serif);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        #logoutBtn:hover {
+            background: var(--accent-red, #dc2626);
+            color: #fff;
+        }
+
+        #logoutBtn.hidden {
+            display: none;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .header-top h1 {
+            margin: 0;
+        }
+
+
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <header id="appHeader">
+            <div class="header-top">
+                <h1>Trivia Chat</h1>
+                <button id="logoutBtn" class="hidden" title="Cerrar sesión">🚪 Salir</button>
+            </div>
+        </header>
+
+        <main id="mainContent">
+            <!-- Pantalla de Login -->
+            <section id="loginScreen">
+                <div class="login-container">
+                    <h2>Bienvenido</h2>
+                    <p class="login-subtitle">Inicia sesión o regístrate para jugar</p>
+
+                    <div class="login-tabs">
+                        <button class="login-tab active" data-tab="login">Iniciar sesión</button>
+                        <button class="login-tab" data-tab="register">Registrarse</button>
+                    </div>
+
+                    <div id="loginForm" class="login-form">
+                        <div class="input-group">
+                            <label for="loginUsername">Usuario</label>
+                            <input type="text" id="loginUsername" class="data-input" placeholder="Tu nombre de usuario"
+                                autocomplete="username" />
+                        </div>
+                        <div class="input-group">
+                            <label for="loginPassword">Contraseña</label>
+                            <input type="password" id="loginPassword" class="data-input" placeholder="Tu contraseña"
+                                autocomplete="current-password" />
+                        </div>
+                        <div id="loginError" class="login-error"></div>
+                        <div id="loginSuccess" class="login-success"></div>
+                        <button id="loginSubmitBtn" class="btn-primary">Iniciar sesión</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pantalla de inicio (juego) -->
+            <section id="startScreen" class="screen hidden">
+                <div class="start-layout">
+                    <div class="start-left">
+                        <!-- Selector de modo de entrada -->
+                        <div class="input-mode-selector">
+                            <label for="inputModeSelector">Modo de entrada:</label>
+                            <select id="inputModeSelector">
+                                <option value="dual">📝 Clásico (dos campos)</option>
+                                <option value="unified">📋 Unificado (pregunta, respuesta)</option>
+                                <option value="pairs">📑 Editor visual por pares</option>
+                                <option value="file">📂 Cargar archivo CSV</option>
+                            </select>
+                        </div>
+
+                        <!-- Modo Clásico (por defecto) -->
+                        <div id="dualInput" class="input-mode active">
+                            <div class="input-group">
+                                <label for="titleInput">ℹ️ Título (opcional)</label>
+                                <input type="text" id="titleInput" class="data-input"
+                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                            </div>
+                            <div class="input-group">
+                                <label for="questionsInput">❓ Preguntas</label>
+                                <textarea id="questionsInput" class="data-textarea"
+                                    placeholder="¿Cuál es la capital de Francia?, ¿Cuánto es 2 + 2?, ..."></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label for="answersInput">✅ Respuestas</label>
+                                <textarea id="answersInput" class="data-textarea"
+                                    placeholder="París, 4, ..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Modo Unificado -->
+                        <div id="unifiedInput" class="input-mode hidden">
+                            <div class="input-group">
+                                <label for="titleInput2">ℹ️ Título (opcional)</label>
+                                <input type="text" id="titleInput2" class="data-input"
+                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                            </div>
+                            <div class="input-group">
+                                <label for="unifiedTextarea">📋 Pregunta y respuesta por línea (separado por coma, punto
+                                    y coma, dos puntos, tabulador o pipe)</label>
+                                <textarea id="unifiedTextarea" class="data-textarea" rows="6"
+                                    placeholder="¿Cuál es la capital de Francia?, París&#10;¿Cuánto es 2+2?; 4&#10;¿Quién escribió El Quijote? | Miguel de Cervantes"></textarea>
+                            </div>
+                            <div id="unifiedPreview" class="unified-preview hidden">
+                                <p>✅ <span id="unifiedCount">0</span> preguntas detectadas</p>
+                            </div>
+                        </div>
+
+                        <!-- Modo Editor Visual por Pares -->
+                        <div id="pairsInput" class="input-mode hidden">
+                            <div class="input-group">
+                                <label for="titleInput3">ℹ️ Título (opcional)</label>
+                                <input type="text" id="titleInput3" class="data-input"
+                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                            </div>
+                            <div id="pairsEditor">
+                                <div class="pair-row">
+                                    <input type="text" class="pair-question" placeholder="Pregunta" />
+                                    <input type="text" class="pair-answer" placeholder="Respuesta" />
+                                    <button class="pair-remove" aria-label="Eliminar par">✕</button>
+                                </div>
+                            </div>
+                            <button id="addPairBtn" class="btn-secondary">➕ Añadir pregunta</button>
+                        </div>
+
+                        <!-- Modo Carga de Archivo -->
+                        <div id="fileInputMode" class="input-mode hidden">
+                            <div class="input-group">
+                                <label for="titleInput4">ℹ️ Título (opcional)</label>
+                                <input type="text" id="titleInput4" class="data-input"
+                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                            </div>
+                            <div class="input-group">
+                                <label>📂 Archivo CSV/TXT (formato: pregunta, respuesta por línea)</label>
+                                <input type="file" id="fileInput" accept=".csv,.txt,.tsv" />
+                            </div>
+                            <div id="filePreview" class="unified-preview hidden">
+                                <p>✅ <span id="fileCount">0</span> preguntas cargadas</p>
+                            </div>
+                        </div>
+
+                        <!-- Botones comunes -->
+                        <button id="previewBtn" class="btn-preview hidden">
+                            👁️ Vista Previa
+                        </button>
+                        <div id="previewArea" class="preview-area hidden"></div>
+
+                        <div id="errorContainer" class="error-message" aria-live="polite"></div>
+                        <button id="startMissionBtn" class="btn-primary">Iniciar Misión</button>
+                    </div>
+
+                    <div class="start-center">
+                        <div id="historySection" class="history-section">
+                            <div id="achievementsSection" class="achievements-section">
+                                <h4 class="achievements-title">Logros</h4>
+                                <div id="achievementsList" class="achievements-list"></div>
+                            </div>
+                            <h3 class="history-title">Historial</h3>
+                            <div id="historyList" class="history-list"></div>
+                        </div>
+                    </div>
+                    <div class="start-right">
+                        <div class="history-section">
+                            <div id="chartContainer" class="chart-container">
+                                <canvas id="historyChart"></canvas>
+                            </div>
+                            <div id="achievementsChartContainer" class="chart-container hidden">
+                                <canvas id="achievementsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pantalla de juego -->
+            <section id="gameScreen" class="screen hidden">
+                <div id="gameHeader">
+                    <div class="game-controls">
+                        <button id="soundToggleBtn" class="control-btn" title="Activar/Desactivar sonido">
+                            🔊
+                        </button>
+                        <button id="pauseBtn" class="control-btn" title="Pausar/Reanudar (tecla P)">
+                            ⏸️
+                        </button>
+                    </div>
+                    <div class="stats">
+                        <span id="scoreDisplay">🎯 0</span>
+                        <span id="streakDisplay" class="streak-display">🔥 0</span>
+                        <span id="levelDisplay" class="level-display">⭐ Novato</span>
+                        <span id="timerDisplay" class="timer-display">⏱️ 15s</span>
+                        <span id="progressDisplay">📄 0 / 0</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="progressBar" class="progress-bar"></div>
+                    </div>
+                    <div class="timer-bar-container">
+                        <div id="timerBar" class="timer-bar"></div>
+                    </div>
+                </div>
+
+                <div id="chatContainer" class="chat-container" role="log" aria-live="polite">
+                    <div class="message system">
+                        <span class="author">SISTEMA</span>
+                        <p class="text">Bienvenido a la trivia. Elige una opción para responder.</p>
+                    </div>
+                </div>
+
+                <div id="suggestionsArea" class="suggestions-area"></div>
+                <button id="skipBtn" class="btn-skip hidden">
+                    ⏩ Saltar pregunta
+                </button>
+            </section>
+
+            <!-- Pantalla de resultados -->
+            <section id="resultScreen" class="screen hidden">
+                <div id="resultContainer">
+                    <div id="resultIcon" class="result-icon"></div>
+                    <h2 id="resultTitle" class="result-title"></h2>
+                    <p id="resultScore" class="result-score"></p>
+                    <p id="resultMessage" class="result-message"></p>
+                    <div id="resultAchievements" class="result-achievements hidden"></div>
+                    <div class="result-buttons">
+                        <button id="restartBtn" class="btn-primary">🔄 Reiniciar</button>
+                        <button id="closeResultBtn" class="btn-secondary">✕ Cerrar</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer id="appFooter">
+            <p>Trivia Chat &mdash; Modo preguntas con sugerencias</p>
+        </footer>
+    </div>
+
+    <div id="confettiContainer" class="confetti-container"></div>
+    <script src="js/database.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/script.js"></script>
+</body>
+
+</html>

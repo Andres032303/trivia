@@ -1,0 +1,14 @@
+# Dependencias de Node.js
+node_modules/
+
+# Base de datos SQLite (contiene datos de usuarios)
+trivia.db
+trivia.db-shm
+trivia.db-wal
+
+# Archivos de prueba
+ejemplo.txt
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
