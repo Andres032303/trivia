@@ -41,10 +41,7 @@ window.renderHistoryChart = async function () {
 
   const chartData = history.slice(0, 10).reverse();
   const labels = chartData.map((entry) => {
-    let title = (entry.title || "Sin título").trim();
-    if (title.length > 12) title = title.substring(0, 12) + "…";
-    const date = (entry.date.split(",")[0] || entry.date).trim();
-    return title + "|" + date;
+    return `${entry.score}/${entry.total}`;
   });
   const percentages = chartData.map((entry) => entry.percentage);
   const colors = chartData.map((entry) =>
@@ -63,7 +60,7 @@ window.renderHistoryChart = async function () {
           backgroundColor: colors,
           borderColor: '#eee',
           borderWidth: 2,
-          tension: 0.4,
+          tension: 0.1,
           pointRadius: 5,
           pointHitRadius: 15,
           pointBackgroundColor: colors,
@@ -99,7 +96,8 @@ window.renderHistoryChart = async function () {
             },
             label: (ctx) => {
               const e = chartData[ctx.dataIndex];
-              return `${e.percentage}%`;
+              const formattedDate = formatDateForChart(e.date);
+              return `${e.percentage}% | ${formattedDate}`;
             },
           },
         },
@@ -116,7 +114,9 @@ window.renderHistoryChart = async function () {
         },
         x: {
           ticks: {
-            display: false,
+            display: true,
+            font: { size: 10 },
+            color: "#94a3b8",
           },
           grid: { display: false },
         },
