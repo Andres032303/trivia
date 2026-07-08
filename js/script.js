@@ -458,6 +458,7 @@ const StateManager = {
    this.wasAtZero = false;
    this.zeroScoreStreak = 0;
    this.uniqueTitles = [];
+   _currentGameErrors = [];
   },
  clearTimer() {
   if (this.timerInterval) {
@@ -929,6 +930,15 @@ function handleTimeOut() {
  StateManager.isLocked = true;
  clearSuggestionButtons();
  const current = StateManager.quizData[StateManager.currentQuestionIndex];
+ // Registrar error
+ _currentGameErrors.push({
+  question: current.pregunta,
+  correctAnswer: current.respuesta,
+  userAnswer: "⏰ Tiempo",
+  gameTitle: StateManager.lastTitle,
+  wasTimeout: true,
+  wasSkip: false,
+ });
  addMessageToChat("system","⏰ TIEMPO","¡Se acabó el tiempo!");
  addMessageToChat("incorrect","❌ INCORRECTO",`La respuesta correcta era: ${current.respuesta}`);
  SoundFX.incorrect();
@@ -980,6 +990,15 @@ function handleSkip() {
  clearSuggestionButtons();
  document.getElementById("skipBtn").classList.add("hidden");
  const current = StateManager.quizData[StateManager.currentQuestionIndex];
+ // Registrar error
+ _currentGameErrors.push({
+  question: current.pregunta,
+  correctAnswer: current.respuesta,
+  userAnswer: "⏭️ Saltado",
+  gameTitle: StateManager.lastTitle,
+  wasTimeout: false,
+  wasSkip: true,
+ });
  addMessageToChat("system","⏭️ SALTADO",`Pregunta saltada. La respuesta era: ${current.respuesta}`);
  StateManager.currentStreak = 0;
  StateManager.fastAnswerStreak = 0;
@@ -1041,6 +1060,15 @@ function handleUserAnswer(userAnswerText) {
   } else {
    StateManager.currentStreak = 0;
    StateManager.fastAnswerStreak = 0;
+   // Registrar error
+   _currentGameErrors.push({
+    question: current.pregunta,
+    correctAnswer: current.respuesta,
+    userAnswer: answerText,
+    gameTitle: StateManager.lastTitle,
+    wasTimeout: false,
+    wasSkip: false,
+   });
    // Tracking para achievements
    StateManager.currentFailStreak++;
    if (StateManager.currentFailStreak > StateManager.worstStreak) {
@@ -1303,9 +1331,90 @@ async function endGame() {
     achContainer.appendChild(badge);
    });
   } else { achContainer.classList.add("hidden"); }
+  // Guardar errores de esta partida
+  if (_currentGameErrors.length > 0 && window.DB && window.DB.saveWrongAnswers) {
+   try {
+    await window.DB.saveWrongAnswers(_currentGameErrors);
+   } catch (e) {
+    console.warn("Error al guardar respuestas incorrectas:", e);
+   }
+  }
   await renderAchievements();
   if (isVictory) { SoundFX.victory(); setTimeout(() => launchConfetti(100), 300); }
  }, 500);
+}
+
+// =============================================
+// Errores frecuentes
+// =============================================
+
+async function renderWrongAnswers() {
+ const container = document.getElementById("wrongAnswersSection");
+ const list = document.getElementById("wrongAnswersList");
+ const practiceBtn = document.getElementById("practiceWrongBtn");
+ if (!container || !list) return;
+
+ // Obtener el conteo primero para decidir si mostrar la sección
+ let countData;
+ if (window.DB && window.DB.getWrongAnswersCount) {
+  try { countData = await window.DB.getWrongAnswersCount(); } catch { countData = { total: 0, distinctQuestions: 0 }; }
+ } else { countData = { total: 0, distinctQuestions: 0 }; }
+
+ if (countData.total === 0) {
+  container.classList.add("hidden");
+  return;
+ }
+ container.classList.remove("hidden");
+
+ // Mostrar resumen
+ document.getElementById("wrongAnswersCount").textContent = `${countData.distinctQuestions} preguntas (${countData.total} errores)`;
+
+ // Obtener top preguntas falladas
+ let top;
+ if (window.DB && window.DB.getTopWrongAnswers) {
+  try { top = await window.DB.getTopWrongAnswers(10); } catch { top = []; }
+ } else { top = []; }
+
+ list.innerHTML = "";
+ if (!top || top.length === 0) {
+  list.innerHTML = '<div class="wrong-empty">Cargando...</div>';
+  return;
+ }
+
+ top.forEach((item, index) => {
+  const div = document.createElement("div");
+  div.className = "wrong-item";
+  const rank = document.createElement("span");
+  rank.className = "wrong-rank";
+  rank.textContent = `#${index + 1}`;
+  const info = document.createElement("div");
+  info.className = "wrong-info";
+  const question = document.createElement("span");
+  question.className = "wrong-question";
+  question.textContent = item.question;
+  const detail = document.createElement("span");
+  detail.className = "wrong-detail";
+  detail.textContent = `Fallada ${item.failCount} vez/veces · Respuesta: ${item.correctAnswer}`;
+  info.appendChild(question);
+  info.appendChild(detail);
+  div.appendChild(rank);
+  div.appendChild(info);
+  list.appendChild(div);
+ });
+
+ // Configurar botón de practicar
+ practiceBtn.onclick = async function() {
+  if (!top || top.length === 0) return;
+  // Cargar preguntas en modo dual
+  DOM.inputModeSelector.value = "dual";
+  switchInputMode("dual");
+  DOM.titleInput.value = "📚 Repaso de errores frecuentes";
+  DOM.questionsInput.value = top.map(t => t.question).join(", ");
+  DOM.answersInput.value = top.map(t => t.correctAnswer).join(", ");
+  updatePreviewBtn();
+  showError(`✅ Cargadas ${top.length} preguntas para repasar. ¡A practicar!`);
+  DOM.startScreen.scrollIntoView({ behavior: "smooth" });
+ };
 }
 
 // =============================================
@@ -1364,6 +1473,7 @@ async function restartApp() {
  if (pauseBtn) { pauseBtn.classList.remove("paused"); pauseBtn.textContent = "⏸️"; }
  clearSuggestionButtons(); showScreen("start"); DOM.questionsInput.focus();
  await renderHistory(); await renderAchievements();
+ await renderWrongAnswers();
 }
 
 // =============================================
@@ -1566,6 +1676,7 @@ function afterLogin() {
 	fetchAndRenderRanking();
 	SoundState.init();
 	switchInputMode("dual");
+	renderWrongAnswers();
 }
 
 async function handleLogout() {
@@ -1590,6 +1701,7 @@ function closeResultScreen() {
  DOM.questionsInput.focus();
  renderHistory();
  renderAchievements();
+ renderWrongAnswers();
 }
 
 function setupEventListeners() {
