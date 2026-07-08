@@ -131,6 +131,160 @@ const ACHIEVEMENTS = [
   icon: "🏃",
   check: (data) => data.bestFastStreak >= 5,
  },
+ // ===== NUEVOS ACHIEVEMENTS (21) =====
+ // Progresión
+ {
+  id: "marathoner",
+  name: "Maratonista",
+  desc: "Juega 250 partidas",
+  icon: "🏃",
+  check: (data) => data.totalGames >= 250,
+ },
+ {
+  id: "living_legend",
+  name: "Leyenda Viviente",
+  desc: "Juega 500 partidas",
+  icon: "👑",
+  check: (data) => data.totalGames >= 500,
+ },
+ {
+  id: "collector",
+  name: "Coleccionista",
+  desc: "Desbloquea 10 logros diferentes",
+  icon: "🏅",
+  check: (data) => data.unlockedAchievements >= 10,
+ },
+ // Velocidad
+ {
+  id: "fast_3",
+  name: "Fuego Rápido",
+  desc: "Consigue 3 respuestas rápidas seguidas (<3s cada una)",
+  icon: "🔥",
+  check: (data) => data.bestFastStreak >= 3,
+ },
+ {
+  id: "fast_10",
+  name: "Velocista Experto",
+  desc: "Consigue 10 respuestas rápidas seguidas (<3s cada una)",
+  icon: "🚀",
+  check: (data) => data.bestFastStreak >= 10,
+ },
+ // Victorias consecutivas
+ {
+  id: "unbeatable",
+  name: "Imbatible",
+  desc: "Gana 5 partidas consecutivas (≥80%)",
+  icon: "🛡️",
+  check: (data) => data.consecutiveWins >= 5,
+ },
+ // Estadísticas
+ {
+  id: "golden_average",
+  name: "Promedio de Oro",
+  desc: "Mantén un promedio general ≥90% en 5+ partidas",
+  icon: "💹",
+  check: (data) => data.avgPercentage >= 90 && data.totalGames >= 5,
+ },
+ {
+  id: "thematic",
+  name: "Temático",
+  desc: "Juega 10 partidas con títulos diferentes",
+  icon: "📚",
+  check: (data) => data.uniqueTitles >= 10,
+ },
+ {
+  id: "all_terrain",
+  name: "Todoterreno",
+  desc: "Juega 20 partidas con títulos diferentes",
+  icon: "🌍",
+  check: (data) => data.uniqueTitles >= 20,
+ },
+ // Locos / Divertidos
+ {
+  id: "toasted",
+  name: "El Tostado",
+  desc: "Quédate sin tiempo en al menos una pregunta",
+  icon: "🍞",
+  check: (data) => data.timeOutCount >= 1,
+ },
+ {
+  id: "sleepyhead",
+  name: "Dormilón",
+  desc: "Quédate sin tiempo 3+ veces en una misma partida",
+  icon: "😴",
+  check: (data) => data.timeOutCount >= 3,
+ },
+ {
+  id: "punished",
+  name: "El Castigado",
+  desc: "Quédate sin tiempo en TODAS las preguntas de una partida",
+  icon: "🚷",
+  check: (data) => data.allTimeOuts,
+ },
+ // NEGATIVOS
+ {
+  id: "field_day",
+  name: "Día de Campo",
+  desc: "No aciertes NI UNA respuesta en una partida (mín. 5 preguntas)",
+  icon: "🌾",
+  check: (data) => data.percentage === 0 && data.total >= 5,
+ },
+ {
+  id: "butterfingers",
+  name: "Manos de Mantequilla",
+  desc: "Falla 5 preguntas seguidas en una partida",
+  icon: "🧈",
+  check: (data) => data.worstStreak >= 5,
+ },
+ {
+  id: "worst_streak",
+  name: "Peor Racha",
+  desc: "Falla 10 preguntas seguidas en una partida",
+  icon: "🚽",
+  check: (data) => data.worstStreak >= 10,
+ },
+ {
+  id: "elusive",
+  name: "El Esquivo",
+  desc: "Salta 5+ preguntas en una misma partida",
+  icon: "🏃‍♂️‍➡️",
+  check: (data) => data.totalSkips >= 5,
+ },
+ {
+  id: "did_you_read",
+  name: "¿Leíste las preguntas?",
+  desc: "Obtén 0% en 2 partidas SEGUIDAS",
+  icon: "🙈",
+  check: (data) => data.zeroScoreStreak >= 2,
+ },
+ {
+  id: "worst_player",
+  name: "Peor Jugador del Mundo",
+  desc: "Obtén 0% en 5 partidas diferentes",
+  icon: "💀",
+  check: (data) => data.zeroScoreGames >= 5,
+ },
+ {
+  id: "speedrunner_fail",
+  name: "Speedrunner (del fracaso)",
+  desc: "Pierde una partida en menos de 30 segundos totales",
+  icon: "🏁",
+  check: (data) => !data.isVictory && data.totalTime < 30 && data.total >= 5,
+ },
+ {
+  id: "cold_start",
+  name: "Racha Helada",
+  desc: "Falla las primeras 3 preguntas de una partida",
+  icon: "❄️",
+  check: (data) => data.coldStartFails >= 3,
+ },
+ {
+  id: "resurrected",
+  name: "El Resucitado",
+  desc: "Remonta y gana después de ir 0/5",
+  icon: "🧟‍♂️",
+  check: (data) => data.isVictory && data.comeback,
+ },
 ];
 
 const SoundState = {
@@ -262,6 +416,19 @@ const StateManager = {
   questionStartTime: 0,
   fastAnswerStreak: 0,
   bestFastStreak: 0,
+  // Nuevas variables para achievements
+  timeOutCount: 0,
+  totalSkips: 0,
+  worstStreak: 0,
+  currentFailStreak: 0,
+  totalTime: 0,
+  consecutiveWins: 0,
+  zeroScoreGames: 0,
+  lastGamePercentage: 0,
+  coldStartFails: 0,
+  wasAtZero: false,
+  zeroScoreStreak: 0,
+  uniqueTitles: [],
   reset() {
    this.currentQuestionIndex = 0;
    this.userScore = 0;
@@ -278,6 +445,19 @@ const StateManager = {
    this.questionStartTime = 0;
    this.fastAnswerStreak = 0;
    this.bestFastStreak = 0;
+   // Resetear nuevas variables
+   this.timeOutCount = 0;
+   this.totalSkips = 0;
+   this.worstStreak = 0;
+   this.currentFailStreak = 0;
+   this.totalTime = 0;
+   this.consecutiveWins = 0;
+   this.zeroScoreGames = 0;
+   this.lastGamePercentage = 0;
+   this.coldStartFails = 0;
+   this.wasAtZero = false;
+   this.zeroScoreStreak = 0;
+   this.uniqueTitles = [];
   },
  clearTimer() {
   if (this.timerInterval) {
@@ -754,6 +934,14 @@ function handleTimeOut() {
  SoundFX.incorrect();
  StateManager.currentStreak = 0;
  StateManager.fastAnswerStreak = 0;
+ // Tracking para achievements
+ StateManager.timeOutCount++;
+ StateManager.currentFailStreak++;
+ if (StateManager.currentFailStreak > StateManager.worstStreak) {
+  StateManager.worstStreak = StateManager.currentFailStreak;
+ }
+ StateManager.totalTime += TIME_LIMIT;
+ StateManager.coldStartFails++;
  StateManager.currentQuestionIndex++;
  updateStats();
  setTimeout(() => { StateManager.isLocked = false; showCurrentQuestion(); }, 1000);
@@ -795,6 +983,13 @@ function handleSkip() {
  addMessageToChat("system","⏭️ SALTADO",`Pregunta saltada. La respuesta era: ${current.respuesta}`);
  StateManager.currentStreak = 0;
  StateManager.fastAnswerStreak = 0;
+ // Tracking para achievements
+ StateManager.totalSkips++;
+ StateManager.currentFailStreak++;
+ if (StateManager.currentFailStreak > StateManager.worstStreak) {
+  StateManager.worstStreak = StateManager.currentFailStreak;
+ }
+ StateManager.coldStartFails++;
  StateManager.currentQuestionIndex++;
  updateStats();
  setTimeout(() => { StateManager.isLocked = false; showCurrentQuestion(); }, 800);
@@ -819,6 +1014,8 @@ function handleUserAnswer(userAnswerText) {
   if (isCorrect) {
    StateManager.userScore++;
    StateManager.currentStreak++;
+   // Resetear racha de fallos al acertar
+   StateManager.currentFailStreak = 0;
    if (StateManager.currentStreak > StateManager.bestStreak) { StateManager.bestStreak = StateManager.currentStreak; }
    const level = getLevel(StateManager.currentStreak);
    addMessageToChat("correct","✅ CORRECTO","¡Respuesta acertada! +1 punto.");
@@ -844,6 +1041,12 @@ function handleUserAnswer(userAnswerText) {
   } else {
    StateManager.currentStreak = 0;
    StateManager.fastAnswerStreak = 0;
+   // Tracking para achievements
+   StateManager.currentFailStreak++;
+   if (StateManager.currentFailStreak > StateManager.worstStreak) {
+    StateManager.worstStreak = StateManager.currentFailStreak;
+   }
+   StateManager.totalTime += elapsed;
    addMessageToChat("incorrect","❌ INCORRECTO",`La respuesta correcta era: ${current.respuesta}`);
    SoundFX.incorrect();
   }
@@ -967,7 +1170,22 @@ async function checkAchievements(gameData) {
   totalGames = h.length;
   bestStreak = Math.max(...h.map(e => e.bestStreak || 0), StateManager.bestStreak || 0);
  }
- const data = { ...gameData, totalGames, bestStreak, bestFastStreak: gameData.bestFastStreak || 0 };
+ // Calcular logros desbloqueados actualmente
+ const unlocked = await getAchievements();
+ const unlockedCount = unlocked.length;
+ // Calcular promedio general histórico
+ const h = await getHistory();
+ const totalScoreSum = h.reduce((sum, e) => sum + (e.score || 0), 0);
+ const totalQuestionsSum = h.reduce((sum, e) => sum + (e.total || 0), 0);
+ const avgPercentage = totalQuestionsSum > 0 ? Math.round((totalScoreSum / totalQuestionsSum) * 100) : 0;
+ const data = {
+  ...gameData,
+  totalGames,
+  bestStreak,
+  bestFastStreak: gameData.bestFastStreak || 0,
+  unlockedAchievements: unlockedCount,
+  avgPercentage,
+ };
  let newAchievements = [];
  for (const ach of ACHIEVEMENTS) {
   if (ach.check(data)) {
@@ -1027,7 +1245,53 @@ async function endGame() {
   let msg = isVictory ? "¡Tu resultado es increíble! Has demostrado un conocimiento sólido y preciso." : "Tu resultado no es el esperado. Revisa tus conocimientos y vuelve a intentarlo.";
   if (StateManager.bestStreak >= 3) msg += `\nMejor racha: ${StateManager.bestStreak} aciertos consecutivos (${bestLevel.icon} ${bestLevel.name}).`;
   DOM.resultMessage.textContent = msg;
-  const gameData = { isVictory, percentage: Math.round(percentage), total, score, bestFastStreak: StateManager.bestFastStreak };
+  // Recolectar datos para achievements
+  const isZeroScore = percentage === 0;
+  if (isZeroScore && StateManager.lastGamePercentage === 0) {
+   StateManager.zeroScoreStreak++;
+  } else if (isZeroScore) {
+   StateManager.zeroScoreStreak = 1;
+  } else {
+   StateManager.zeroScoreStreak = 0;
+  }
+  StateManager.lastGamePercentage = Math.round(percentage);
+  if (isZeroScore) {
+   StateManager.zeroScoreGames = (StateManager.zeroScoreGames || 0) + 1;
+  }
+  // Trackear victorias consecutivas
+  if (isVictory) {
+   StateManager.consecutiveWins++;
+  } else {
+   StateManager.consecutiveWins = 0;
+  }
+  // Trackear títulos únicos
+  if (StateManager.lastTitle && !StateManager.uniqueTitles.includes(StateManager.lastTitle)) {
+   StateManager.uniqueTitles.push(StateManager.lastTitle);
+  }
+  // Detectar remontada (estuvo en 0 y ganó)
+  const wasAtZero = StateManager.wasAtZero;
+  const comeback = wasAtZero && score > 0 && isVictory;
+  // allTimeOuts: si todas las preguntas se fueron por tiempo
+  const allTimeOuts = StateManager.totalQuestions > 0 && StateManager.timeOutCount === StateManager.totalQuestions;
+  
+  const gameData = {
+   isVictory,
+   percentage: Math.round(percentage),
+   total,
+   score,
+   bestFastStreak: StateManager.bestFastStreak,
+   timeOutCount: StateManager.timeOutCount,
+   totalSkips: StateManager.totalSkips,
+   worstStreak: StateManager.worstStreak,
+   totalTime: Math.round(StateManager.totalTime),
+   coldStartFails: StateManager.coldStartFails,
+   allTimeOuts,
+   comeback,
+   consecutiveWins: StateManager.consecutiveWins,
+   zeroScoreStreak: StateManager.zeroScoreStreak,
+   zeroScoreGames: StateManager.zeroScoreGames,
+   uniqueTitles: StateManager.uniqueTitles.length,
+  };
   const newAchievements = await checkAchievements(gameData);
   const achContainer = document.getElementById("resultAchievements");
   if (newAchievements.length > 0) {
