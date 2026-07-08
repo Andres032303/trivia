@@ -207,7 +207,34 @@
                                 </div>
                             </div>
 
-                            <!-- Card 2: Historial -->
+                            <!-- Card 2: Gráfico de Logros (doughnut chart) -->
+                            <div class="dashboard-card card-achievements-chart">
+                                <div class="card-header">
+                                    <span class="card-icon">🏆</span>
+                                    <span class="card-title">Logros</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="achievementsChartContainer" class="chart-container hidden">
+                                        <canvas id="achievementsChart"></canvas>
+                                    </div>
+                                    <div id="achievementsChartPlaceholder" class="card-placeholder">Aún no has desbloqueado logros.</div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Gráfico de Progreso -->
+                            <div class="dashboard-card card-chart">
+                                <div class="card-header">
+                                    <span class="card-icon">📈</span>
+                                    <span class="card-title">Progreso de Partidas</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="chartContainer" class="chart-container">
+                                        <canvas id="historyChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Historial -->
                             <div class="dashboard-card card-history">
                                 <div class="card-header">
                                     <i class="fas fa-history"></i>
@@ -218,7 +245,7 @@
                                 </div>
                             </div>
 
-                            <!-- Card 3: Errores Frecuentes -->
+                            <!-- Card 5: Errores Frecuentes -->
                             <div class="dashboard-card card-errors">
                                 <div class="card-header">
                                     <i class="fas fa-exclamation-triangle"></i>
@@ -234,35 +261,20 @@
                                 </div>
                             </div>
 
-                            <!-- Card 4: Gráfico de Progreso -->
-                            <div class="dashboard-card card-chart">
-                                <div class="card-header">
-                                    <span class="card-icon">📈</span>
-                                    <span class="card-title">Progreso de Partidas</span>
-                                </div>
-                                <div class="card-body">
-                                    <div id="chartContainer" class="chart-container">
-                                        <canvas id="historyChart"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Card 5: Logros -->
+                            <!-- Card 6: Badges de Logros -->
                             <div class="dashboard-card card-achievements">
                                 <div class="card-header">
                                     <span class="card-icon">🏆</span>
-                                    <span class="card-title">Logros</span>
+                                    <span class="card-title">Logros Desbloqueados</span>
                                 </div>
                                 <div class="card-body">
                                     <div id="achievementsSection" class="achievements-section hidden">
                                         <div id="achievementsList" class="achievements-list"></div>
                                     </div>
-                                    <div id="achievementsChartContainer" class="chart-container hidden">
-                                        <canvas id="achievementsChart"></canvas>
-                                    </div>
                                     <div id="achievementsPlaceholder" class="card-placeholder">Aún no has desbloqueado logros.</div>
                                 </div>
                             </div>
+
                         </div>
                     </div>
                 </div>

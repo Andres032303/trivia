@@ -10,7 +10,7 @@
   --bg-tertiary: #f1f5f9;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-muted: #424f61;
   --accent-blue: #3b82f6;
   --accent-green: #16a34a;
   --accent-red: #dc2626;
@@ -1184,6 +1184,21 @@ body {
   grid-column: 1 / -1;
 }
 
+/* Card de gráfico de progreso ocupa 1 columna */
+.card-chart {
+  grid-column: auto;
+}
+
+/* Card de logros chart ocupa 1 columna */
+.card-achievements-chart {
+  grid-column: auto;
+}
+
+/* Card de badges de logros ocupa ambas columnas (al final) */
+.card-achievements {
+  grid-column: 1 / -1;
+}
+
 /* Card de inputs con fondo ligeramente azulado */
 .card-inputs {
   background: linear-gradient(135deg, #ffffff, #f0f4ff);
@@ -1305,10 +1320,9 @@ body {
 }
 
 
-/* ===== ACHIEVEMENTS CHART ===== */
+/* ===== ACHIEVEMENTS CHART (nueva card) ===== */
 #achievementsChartContainer {
-  margin-top: 4rem;
-  padding-top: 0.8rem;
+  padding-top: 0.5rem;
   position: relative;
 }
 
@@ -1319,79 +1333,9 @@ body {
 #achievementsChartContainer canvas {
   width: 100% !important;
   max-height: 200px;
-  margin-top: 0.8rem;
 }
 
-/* ===== ACHIEVEMENT TIMELINE ===== */
-.achievement-timeline-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-top: 0.6rem;
-  max-height: 100px;
-  overflow-y: auto;
-}
-
-.achievement-timeline-item {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: #f8fafc;
-  border-left: 3px solid var(--accent-blue);
-  animation: messageIn 0.25s ease;
-  padding: 0.4rem 0.6rem;
-  border-radius: 8px;
-}
-
-.achievement-timeline-icon {
-  font-size: 0.8rem;
-  flex-shrink: 0;
-  width: 32px;
-  text-align: center;
-}
-
-.achievement-timeline-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
-}
-
-.achievement-timeline-name {
-  font-size: 0.82rem;
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.achievement-timeline-desc {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.achievement-timeline-date {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--accent-blue);
-  font-weight: 600;
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 0.2rem 0.5rem;
-  background: rgba(59, 130, 246, 0.06);
-  border-radius: 4px;
-}
-
-.achievement-chart-note {
-  font-size: 0.7rem;
-  color: var(--accent-yellow);
-  text-align: center;
-  margin-top: 0.4rem;
-  font-family: var(--font-mono);
-}
-
+/* ===== ACHIEVEMENT BADGES LIST (card inferior) ===== */
 /* ===== LOGIN SCREEN ===== */
 #loginScreen {
   display: flex;
@@ -1786,22 +1730,22 @@ body {
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
-  max-height: 213px;
+  max-height: 350px;
   overflow-y: auto;
 }
 
 .achievement-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.1rem 0.7rem;
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(245, 158, 11, 0.06));
-  border: 1px solid #f59e0b;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #b45309;
-  animation: badgePop 0.4s var(--bounce);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.7rem;
+    background: linear-gradient(91deg, #FFC107, #FF9800);
+    border: 1px solid #FF9800;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    /* font-weight: 600; */
+    color: #7e4c00;
+    animation: badgePop 0.4s var(--bounce);
 }
 
 .achievement-badge.locked {
