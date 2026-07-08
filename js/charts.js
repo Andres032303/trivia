@@ -48,7 +48,7 @@ window.renderHistoryChart = async function () {
   });
   const percentages = chartData.map((entry) => entry.percentage);
   const colors = chartData.map((entry) =>
-   entry.isVictory ? "#8988ff" : "#f490c2",
+   entry.isVictory ? "#8988ff" : "#dd589b",
   );
 
   container.classList.remove("hidden");
@@ -61,10 +61,11 @@ window.renderHistoryChart = async function () {
           label: "% Aciertos",
           data: percentages,
           backgroundColor: colors,
-          borderColor: colors,
+          borderColor: '#eee',
           borderWidth: 2,
           tension: 0.4,
           pointRadius: 5,
+          pointHitRadius: 15,
           pointBackgroundColor: colors,
           pointBorderColor: colors,
           pointHoverRadius: 7,
@@ -75,6 +76,11 @@ window.renderHistoryChart = async function () {
       responsive: true,
       maintainAspectRatio: false,
       clip: false,
+      interaction: {
+        intersect: false,
+        mode: 'nearest',
+        axis: 'xy',
+      },
       plugins: {
         title: {
           display: false,
@@ -85,14 +91,15 @@ window.renderHistoryChart = async function () {
         },
         legend: { display: false },
         tooltip: {
+          enabled: true,
           callbacks: {
             title: (ctx) => {
-              const e = chartData[ctx.dataIndex];
-              return `${(e.title || "Sin título").trim()} — ${e.date}`;
+              const e = chartData[ctx[0].dataIndex];
+              return (e.title || "Sin título").trim();
             },
             label: (ctx) => {
               const e = chartData[ctx.dataIndex];
-              return `${e.score}/${e.total} (${e.percentage}%)`;
+              return `${e.percentage}%`;
             },
           },
         },
@@ -109,13 +116,7 @@ window.renderHistoryChart = async function () {
         },
         x: {
           ticks: {
-            font: { size: 9 },
-            maxRotation: 0,
-            minRotation: 0,
-            autoSkip: false,
-            callback: function (v, i) {
-              return this.getLabelForValue(v).split("|");
-            },
+            display: false,
           },
           grid: { display: false },
         },
