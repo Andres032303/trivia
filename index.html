@@ -16,186 +16,27 @@
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='78'>⭐</text></svg>"
         type="image/svg+xml">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+            integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ=="
+            crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="css/styles.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <style>
-        /* Estilos para pantalla de login (inline para que se vean bien) */
-        #loginScreen {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 60vh;
-            padding: 1rem;
-        }
-
-        #loginScreen.hidden {
-            display: none !important;
-        }
-
-        .login-container {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: var(--radius-lg, 12px);
-            padding: 2.5rem 2rem;
-            max-width: 400px;
-            width: 100%;
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
-            animation: screenFadeIn 0.35s ease;
-        }
-
-        .login-container h2 {
-            text-align: center;
-            margin-bottom: 0.5rem;
-            font-size: 1.6rem;
-        }
-
-        .login-container .login-subtitle {
-            text-align: center;
-            font-family: 'Courier New', 'Consolas', monospace;
-            font-size: 0.8rem;
-            color: var(--text-muted, #94a3b8);
-            margin-bottom: 1.5rem;
-        }
-
-        .login-tabs {
-            display: flex;
-            gap: 0;
-            margin-bottom: 1.2rem;
-            border-radius: var(--radius, 8px);
-            overflow: hidden;
-            border: 1px solid var(--border-color, #e2e8f0);
-        }
-
-        .login-tab {
-            flex: 1;
-            padding: 0.6rem;
-            text-align: center;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-            background: var(--bg-tertiary, #f1f5f9);
-            border: none;
-            transition: all 0.2s ease;
-            color: var(--text-secondary, #475569);
-        }
-
-        .login-tab.active {
-            background: var(--accent-blue, #3b82f6);
-            color: #fff;
-        }
-
-        .login-form {
-            display: flex;
-            flex-direction: column;
-            gap: 0.8rem;
-        }
-
-        .login-form .input-group {
-            margin-bottom: 0;
-        }
-
-        .login-form input {
-            width: 100%;
-            padding: 0.7rem 0.8rem;
-            font-family: var(--font-sans, 'Segoe UI', sans-serif);
-            font-size: 0.9rem;
-            color: var(--text-primary, #0f172a);
-            background: var(--bg-secondary, #fff);
-            border: 1px solid var(--border-color, #e2e8f0);
-            border-radius: var(--radius, 8px);
-            outline: none;
-            transition: border 0.2s ease;
-            box-sizing: border-box;
-        }
-
-        .login-form input:focus {
-            border-color: var(--accent-blue, #3b82f6);
-        }
-
-        .login-error {
-            min-height: 1.5rem;
-            font-size: 0.85rem;
-            color: var(--accent-red, #dc2626);
-            text-align: center;
-            font-family: 'Courier New', 'Consolas', monospace;
-            font-weight: 600;
-        }
-
-        .login-error:empty {
-            display: none;
-        }
-
-        .login-success {
-            font-size: 0.85rem;
-            color: var(--accent-green, #16a34a);
-            text-align: center;
-            font-weight: 600;
-            min-height: 1.5rem;
-        }
-
-        .login-success:empty {
-            display: none;
-        }
-
-        .login-container .btn-primary {
-            margin-top: 0.3rem;
-        }
-
-        /* Botón de cerrar sesión en header */
-        #logoutBtn {
-            background: none;
-            border: 1px solid var(--accent-red, #dc2626);
-            color: var(--accent-red, #dc2626);
-            padding: 0.3rem 1rem;
-            border-radius: var(--radius, 8px);
-            cursor: pointer;
-            font-size: 0.8rem;
-            /* font-weight: 600; */
-            font-family: var(--font-sans, 'Segoe UI', sans-serif);
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-
-        #logoutBtn:hover {
-            background: var(--accent-red, #dc2626);
-            color: #fff;
-        }
-
-        #logoutBtn.hidden {
-            display: none;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .header-top h1 {
-            margin: 0;
-        }
-
-
-    </style>
 </head>
 
 <body>
     <div id="app">
         <header id="appHeader">
             <div class="header-top">
-                <h1>Trivia Chat</h1>
-                <button id="logoutBtn" class="hidden" title="Cerrar sesión">🚪 Salir</button>
+                <h1><i class="fas fa-puzzle-piece"></i> Trivia Chat</h1>
+                <button id="logoutBtn" class="hidden" title="Cerrar sesión"><i class="fas fa-door-open"></i> Salir</button>
             </div>
         </header>
 
         <main id="mainContent">
             <!-- Pantalla de Login -->
-            <section id="loginScreen">
+        <section id="loginScreen">
+            <div class="login-layout">
                 <div class="login-container">
                     <h2>Bienvenido</h2>
                     <p class="login-subtitle">Inicia sesión o regístrate para jugar</p>
@@ -221,121 +62,245 @@
                         <button id="loginSubmitBtn" class="btn-primary">Iniciar sesión</button>
                     </div>
                 </div>
-            </section>
+
+                <div id="rankingPanel" class="ranking-panel">
+                    <div style="display: flex; justify-content: center;">
+
+                        <img src="/images/trophy.gif" alt="Trophy" class="ranking-trophy" width="150" height="150" style="margin-top:-10px" />
+                    </div>
+                    <h3 class="ranking-title">
+                        Ranking Global
+                    </h3>
+                    <p class="ranking-subtitle">Top jugadores con más logros</p>
+                    <div id="rankingList" class="ranking-list">
+                        <div class="ranking-loading">Cargando ranking...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
             <!-- Pantalla de inicio (juego) -->
             <section id="startScreen" class="screen hidden">
                 <div class="start-layout">
                     <div class="start-left">
-                        <!-- Selector de modo de entrada -->
-                        <div class="input-mode-selector">
-                            <label for="inputModeSelector">Modo de entrada:</label>
-                            <select id="inputModeSelector">
-                                <option value="dual">📝 Clásico (dos campos)</option>
-                                <option value="unified">📋 Unificado (pregunta, respuesta)</option>
-                                <option value="pairs">📑 Editor visual por pares</option>
-                                <option value="file">📂 Cargar archivo CSV</option>
-                            </select>
-                        </div>
 
-                        <!-- Modo Clásico (por defecto) -->
-                        <div id="dualInput" class="input-mode active">
-                            <div class="input-group">
-                                <label for="titleInput">ℹ️ Título (opcional)</label>
-                                <input type="text" id="titleInput" class="data-input"
-                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
-                            </div>
-                            <div class="input-group">
-                                <label for="questionsInput">❓ Preguntas</label>
-                                <textarea id="questionsInput" class="data-textarea"
-                                    placeholder="¿Cuál es la capital de Francia?, ¿Cuánto es 2 + 2?, ..."></textarea>
-                            </div>
-                            <div class="input-group">
-                                <label for="answersInput">✅ Respuestas</label>
-                                <textarea id="answersInput" class="data-textarea"
-                                    placeholder="París, 4, ..."></textarea>
-                            </div>
-                        </div>
-
-                        <!-- Modo Unificado -->
-                        <div id="unifiedInput" class="input-mode hidden">
-                            <div class="input-group">
-                                <label for="titleInput2">ℹ️ Título (opcional)</label>
-                                <input type="text" id="titleInput2" class="data-input"
-                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
-                            </div>
-                            <div class="input-group">
-                                <label for="unifiedTextarea">📋 Pregunta y respuesta por línea (separado por coma, punto
-                                    y coma, dos puntos, tabulador o pipe)</label>
-                                <textarea id="unifiedTextarea" class="data-textarea" rows="6"
-                                    placeholder="¿Cuál es la capital de Francia?, París&#10;¿Cuánto es 2+2?; 4&#10;¿Quién escribió El Quijote? | Miguel de Cervantes"></textarea>
-                            </div>
-                            <div id="unifiedPreview" class="unified-preview hidden">
-                                <p>✅ <span id="unifiedCount">0</span> preguntas detectadas</p>
-                            </div>
-                        </div>
-
-                        <!-- Modo Editor Visual por Pares -->
-                        <div id="pairsInput" class="input-mode hidden">
-                            <div class="input-group">
-                                <label for="titleInput3">ℹ️ Título (opcional)</label>
-                                <input type="text" id="titleInput3" class="data-input"
-                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
-                            </div>
-                            <div id="pairsEditor">
-                                <div class="pair-row">
-                                    <input type="text" class="pair-question" placeholder="Pregunta" />
-                                    <input type="text" class="pair-answer" placeholder="Respuesta" />
-                                    <button class="pair-remove" aria-label="Eliminar par">✕</button>
+                        <!-- Card de perfil de usuario -->
+                        <div class="dashboard-card card-profile">
+                            <div class="card-body">
+                                <div class="profile-container">
+                                    <div id="profileAvatar" class="profile-avatar">?</div>
+                                    <div class="profile-info">
+                                        <span id="profileName" class="profile-name">Invitado</span>
+                                        <div id="profileAchievements" class="profile-achievements">
+                                            <div class="profile-no-achievements">Aún sin logros</div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <button id="addPairBtn" class="btn-secondary">➕ Añadir pregunta</button>
                         </div>
 
-                        <!-- Modo Carga de Archivo -->
-                        <div id="fileInputMode" class="input-mode hidden">
-                            <div class="input-group">
-                                <label for="titleInput4">ℹ️ Título (opcional)</label>
-                                <input type="text" id="titleInput4" class="data-input"
-                                    placeholder="Ej: Cultura general, Matemáticas, Historia...">
-                            </div>
-                            <div class="input-group">
-                                <label>📂 Archivo CSV/TXT (formato: pregunta, respuesta por línea)</label>
-                                <input type="file" id="fileInput" accept=".csv,.txt,.tsv" />
-                            </div>
-                            <div id="filePreview" class="unified-preview hidden">
-                                <p>✅ <span id="fileCount">0</span> preguntas cargadas</p>
+                        <!-- Card de configuración de preguntas -->
+                        <div class="dashboard-card card-inputs">
+                        <div class="card-header">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span class="card-title">Configuración</span>
+                            <button id="resetInputsBtn" class="btn-reset-inputs" title="Restablecer todos los campos">
+                                <i class="fas fa-undo-alt"></i>
+                            </button>
+                        </div>
+                            <div class="card-body">
+                                <!-- Selector de modo de entrada -->
+                                <div class="input-mode-selector">
+                                    <label for="inputModeSelector">Modo de entrada:</label>
+                                    <select id="inputModeSelector">
+                                        <option value="dual">📝 Clásico (dos campos)</option>
+                                        <option value="unified">📋 Unificado (pregunta, respuesta)</option>
+                                        <option value="pairs">📑 Editor visual por pares</option>
+                                        <option value="file">📂 Cargar archivo CSV</option>
+                                    </select>
+                                </div>
+
+                                <!-- Modo Clásico (por defecto) -->
+                                <div id="dualInput" class="input-mode active">
+                                    <div class="input-group">
+                                        <label for="titleInput">ℹ️ Título (opcional)</label>
+                                        <input type="text" id="titleInput" class="data-input"
+                                            placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="questionsInput">❓ Preguntas</label>
+                                        <textarea id="questionsInput" class="data-textarea"
+                                            placeholder="¿Cuál es la capital de Francia?, ¿Cuánto es 2 + 2?, ..."></textarea>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="answersInput">✅ Respuestas</label>
+                                        <textarea id="answersInput" class="data-textarea"
+                                            placeholder="París, 4, ..."></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Modo Unificado -->
+                                <div id="unifiedInput" class="input-mode hidden">
+                                    <div class="input-group">
+                                        <label for="titleInput2">ℹ️ Título (opcional)</label>
+                                        <input type="text" id="titleInput2" class="data-input"
+                                            placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="unifiedTextarea">📋 Pregunta y respuesta por línea (separado por coma, punto
+                                            y coma, dos puntos, tabulador o pipe)</label>
+                                        <textarea id="unifiedTextarea" class="data-textarea" rows="6"
+                                            placeholder="¿Cuál es la capital de Francia?, París&#10;¿Cuánto es 2+2?; 4&#10;¿Quién escribió El Quijote? | Miguel de Cervantes"></textarea>
+                                    </div>
+                                    <div id="unifiedPreview" class="unified-preview hidden">
+                                        <p>✅ <span id="unifiedCount">0</span> preguntas detectadas</p>
+                                    </div>
+                                </div>
+
+                                <!-- Modo Editor Visual por Pares -->
+                                <div id="pairsInput" class="input-mode hidden">
+                                    <div class="input-group">
+                                        <label for="titleInput3">ℹ️ Título (opcional)</label>
+                                        <input type="text" id="titleInput3" class="data-input"
+                                            placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                                    </div>
+                                    <div id="pairsEditor">
+                                        <div class="pair-row">
+                                            <input type="text" class="pair-question" placeholder="Pregunta" />
+                                            <input type="text" class="pair-answer" placeholder="Respuesta" />
+                                            <button class="pair-remove" aria-label="Eliminar par">✕</button>
+                                        </div>
+                                    </div>
+                                    <button id="addPairBtn" class="btn-secondary">➕ Añadir pregunta</button>
+                                </div>
+
+                                <!-- Modo Carga de Archivo -->
+                                <div id="fileInputMode" class="input-mode hidden">
+                                    <div class="input-group">
+                                        <label for="titleInput4">ℹ️ Título (opcional)</label>
+                                        <input type="text" id="titleInput4" class="data-input"
+                                            placeholder="Ej: Cultura general, Matemáticas, Historia...">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>📂 Archivo CSV/TXT (formato: pregunta, respuesta por línea)</label>
+                                        <input type="file" id="fileInput" accept=".csv,.txt,.tsv" />
+                                    </div>
+                                    <div id="filePreview" class="unified-preview hidden">
+                                        <p>✅ <span id="fileCount">0</span> preguntas cargadas</p>
+                                    </div>
+                                </div>
+
+                                <!-- Botones comunes -->
+                                <button id="previewBtn" class="btn-preview hidden">
+                                    👁️ Vista Previa
+                                </button>
+                                <div id="previewArea" class="preview-area hidden"></div>
+
+                                <div id="errorContainer" class="error-message" aria-live="polite"></div>
+                                <button id="startMissionBtn" class="btn-primary">Iniciar Misión</button>
                             </div>
                         </div>
-
-                        <!-- Botones comunes -->
-                        <button id="previewBtn" class="btn-preview hidden">
-                            👁️ Vista Previa
-                        </button>
-                        <div id="previewArea" class="preview-area hidden"></div>
-
-                        <div id="errorContainer" class="error-message" aria-live="polite"></div>
-                        <button id="startMissionBtn" class="btn-primary">Iniciar Misión</button>
                     </div>
 
-                    <div class="start-center">
-                        <div id="historySection" class="history-section">
-                            <div id="achievementsSection" class="achievements-section">
-                                <h4 class="achievements-title">Logros</h4>
-                                <div id="achievementsList" class="achievements-list"></div>
-                            </div>
-                            <h3 class="history-title">Historial</h3>
-                            <div id="historyList" class="history-list"></div>
-                        </div>
-                    </div>
                     <div class="start-right">
-                        <div class="history-section">
-                            <div id="chartContainer" class="chart-container">
-                                <canvas id="historyChart"></canvas>
+                        <!-- DASHBOARD DE CARDS -->
+                        <div class="dashboard">
+                            <!-- Card 1: Progreso y Nivel (Badges) -->
+                            <div class="dashboard-card card-progress">
+                                <div class="card-header">
+                                    <i class="fas fa-signal"></i>
+                                    <span class="card-title">Progreso y Nivel</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="levelBadges" class="level-badges">
+                                        <div class="badge-item badge-streak">
+                                            <span class="badge-label">Racha</span>
+                                            <span id="badgeStreak" class="badge-value">0</span><i class="fas fa-fire progress-icon"></i>
+                                        </div>
+                                        <div class="badge-item badge-level">
+                                            <span class="badge-label">Nivel</span>
+                                            <span id="badgeLevel" class="badge-value">Novato</span>
+                                        </div>
+                                        <div class="badge-item badge-games">
+                                            <span class="badge-label">Partidas</span>
+                                            <span id="badgeGames" class="badge-value">0</span><i class="fas fa-gamepad progress-icon"></i>
+                                        </div>
+                                        <div class="badge-item badge-beststreak">
+                                            <span class="badge-label">Mejor racha</span>
+                                            <span id="badgeBestStreak" class="badge-value"> 0</span><i class="fas fa-medal progress-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div id="achievementsChartContainer" class="chart-container hidden">
-                                <canvas id="achievementsChart"></canvas>
+
+                            <!-- Card 2: Gráfico de Logros (doughnut chart) -->
+                            <div class="dashboard-card card-achievements-chart">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-pie"></i>
+                                    <span class="card-title">Progreso de Logros</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="achievementsChartContainer" class="chart-container hidden">
+                                        <canvas id="achievementsChart"></canvas>
+                                    </div>
+                                    <div id="achievementsChartPlaceholder" class="card-placeholder">Aún no has desbloqueado logros.</div>
+                                </div>
                             </div>
+
+                            <!-- Card 3: Gráfico de Progreso -->
+                            <div class="dashboard-card card-chart">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span class="card-title">Progreso de Partidas</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="chartContainer" class="chart-container">
+                                        <canvas id="historyChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Historial -->
+                            <div class="dashboard-card card-history">
+                                <div class="card-header">
+                                    <i class="fas fa-history"></i>
+                                    <span class="card-title">Historial</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="historyList" class="history-list"></div>
+                                </div>
+                            </div>
+
+                            <!-- Card 5: Errores Frecuentes -->
+                            <div class="dashboard-card card-errors">
+                                <div class="card-header">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span class="card-title">Errores Frecuentes</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="wrongAnswersSection" class="wrong-section hidden">
+                                        <p class="wrong-summary" id="wrongAnswersCount">0 preguntas (0 errores)</p>
+                                        <div id="wrongAnswersList" class="wrong-list"></div>
+                                        <button id="practiceWrongBtn" class="btn-practice-wrong"><i class="fas fa-undo"></i> Repasar preguntas difíciles</button>
+                                    </div>
+                                    <div id="wrongAnswersPlaceholder" class="card-placeholder">Aún no hay errores registrados.</div>
+                                </div>
+                            </div>
+
+                            <!-- Card 6: Badges de Logros -->
+                            <div class="dashboard-card card-achievements">
+                                <div class="card-header">
+                                    <i class="fas fa-trophy"></i>
+                                    <span class="card-title">Logros</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="achievementsSection" class="achievements-section hidden">
+                                        <div id="achievementsList" class="achievements-list"></div>
+                                    </div>
+                                    <div id="achievementsPlaceholder" class="card-placeholder">Aún no has desbloqueado logros.</div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -397,7 +362,7 @@
         </main>
 
         <footer id="appFooter">
-            <p>Trivia Chat &mdash; Modo preguntas con sugerencias</p>
+            <p>Trivia Chat 2026</p>
         </footer>
     </div>
 

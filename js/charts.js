@@ -41,19 +41,16 @@ window.renderHistoryChart = async function () {
 
   const chartData = history.slice(0, 10).reverse();
   const labels = chartData.map((entry) => {
-    let title = (entry.title || "Sin título").trim();
-    if (title.length > 12) title = title.substring(0, 12) + "…";
-    const date = (entry.date.split(",")[0] || entry.date).trim();
-    return title + "|" + date;
+    return `${entry.score}/${entry.total}`;
   });
   const percentages = chartData.map((entry) => entry.percentage);
   const colors = chartData.map((entry) =>
-    entry.isVictory ? "#6cc08a" : "#d87575"
+   entry.isVictory ? "#8988ff" : "#dd589b",
   );
 
   container.classList.remove("hidden");
   window.chartInstance = new Chart(canvas, {
-    type: "bar",
+    type: "line",
     data: {
       labels,
       datasets: [
@@ -61,34 +58,46 @@ window.renderHistoryChart = async function () {
           label: "% Aciertos",
           data: percentages,
           backgroundColor: colors,
-          borderColor: colors,
-          borderWidth: 1,
-          borderRadius: 4,
-          barPercentage: 0.6,
+          borderColor: '#eee',
+          borderWidth: 2,
+          tension: 0.1,
+          pointRadius: 5,
+          pointHitRadius: 15,
+          pointBackgroundColor: colors,
+          pointBorderColor: colors,
+          pointHoverRadius: 7,
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      clip: false,
+      interaction: {
+        intersect: false,
+        mode: 'nearest',
+        axis: 'xy',
+      },
       plugins: {
         title: {
-          display: true,
+          display: false,
           text: "📊 Progreso de partidas",
-          color: "#0f172a",
+          color: "#e2e8f0",
           font: { size: 14, weight: "bold" },
           padding: { bottom: 12 },
         },
         legend: { display: false },
         tooltip: {
+          enabled: true,
           callbacks: {
             title: (ctx) => {
-              const e = chartData[ctx.dataIndex];
-              return `${(e.title || "Sin título").trim()} — ${e.date}`;
+              const e = chartData[ctx[0].dataIndex];
+              return (e.title || "Sin título").trim();
             },
             label: (ctx) => {
               const e = chartData[ctx.dataIndex];
-              return `${e.score}/${e.total} (${e.percentage}%)`;
+              const formattedDate = formatDateForChart(e.date);
+              return `${e.percentage}% | ${formattedDate}`;
             },
           },
         },
@@ -96,24 +105,22 @@ window.renderHistoryChart = async function () {
       scales: {
         y: {
           beginAtZero: true,
-          max: 100,
+          max: 105,
           ticks: {
             callback: (v) => v + "%",
             font: { size: 10 },
           },
-          grid: { color: "rgba(0,0,0,0.06)" },
+                  grid: {
+          display: true // Activa la cuadrícula en el eje Y
+        },
         },
         x: {
           ticks: {
-            font: { size: 9 },
-            maxRotation: 0,
-            minRotation: 0,
-            autoSkip: false,
-            callback: function (v, i) {
-              return this.getLabelForValue(v).split("|");
-            },
+            display: true,
+            font: { size: 10 },
+            color: "#94a3b8",
           },
-          grid: { display: false },
+          grid: { display: true },
         },
       },
     },
@@ -121,7 +128,7 @@ window.renderHistoryChart = async function () {
 };
 
 // =============================================
-// Logros: Timeline HTML + Doughnut Chart
+// Logros: Doughnut Chart (gráfico de dona)
 // =============================================
 
 /**
@@ -166,22 +173,25 @@ function formatDateForChart(dateStr) {
 }
 
 /**
- * Renderiza el timeline de logros desbloqueados
- * Muestra una lista HTML con cada logro, su fecha/hora y un indicador visual.
- * Además, muestra un gráfico de dona con el total de logros disponibles vs desbloqueados.
+ * Renderiza el gráfico de dona de logros desbloqueados vs totales
+ * Muestra un gráfico circular con el total de logros disponibles vs desbloqueados.
+ * Ahora solo el gráfico, sin timeline HTML (los badges se muestran aparte).
  */
 window.renderAchievementsChart = async function () {
   const unlocked = await window.DB.getAchievements();
   const container = document.getElementById("achievementsChartContainer");
   const canvas = document.getElementById("achievementsChart");
+  const placeholder = document.getElementById("achievementsChartPlaceholder");
   if (!canvas || !container) return;
 
   // Mostrar/ocultar contenedor
   if (unlocked.length === 0) {
     container.classList.add("hidden");
+    if (placeholder) placeholder.classList.remove("hidden");
     return;
   }
   container.classList.remove("hidden");
+  if (placeholder) placeholder.classList.add("hidden");
 
   // Destruir gráfico anterior si existe
   if (window.achievementsChartInstance) {
@@ -189,78 +199,33 @@ window.renderAchievementsChart = async function () {
     window.achievementsChartInstance = null;
   }
 
-  // Limpiar el contenedor (sin borrar el canvas, solo los elementos extra)
-  const existingList = container.querySelector(".achievement-timeline-list");
-  if (existingList) existingList.remove();
-  const existingNote = container.querySelector(".achievement-chart-note");
-  if (existingNote) existingNote.remove();
-
   // Procesar datos - asegurar que siempre tengamos objetos {id, unlockedAt}
   const unlockedObjs = unlocked.map((a) => {
     if (typeof a === "string") {
-      // Si es string (formato antiguo), intentar obtener fecha actual
       return { id: a, unlockedAt: new Date().toISOString() };
     }
     if (!a || !a.unlockedAt) {
-      // Si el objeto no tiene unlockedAt, asignar fecha actual
       return { id: a?.id || "unknown", unlockedAt: new Date().toISOString() };
     }
     return a;
   });
 
-  console.log("[Achievements] Datos recibidos:", JSON.stringify(unlockedObjs.slice(0, 3)));
-
   // Mapear logros (ACHIEVEMENTS viene de script.js como variable global const)
-  const timelineItems = [];
   const achievementsDefs = typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : [];
+  
+  // Contar desbloqueados que existen en la definición de logros
+  let unlockedCount = 0;
   for (const u of unlockedObjs) {
     const ach = achievementsDefs.find((a) => a.id === u.id);
     if (ach) {
-      const fecha = formatDateForChart(u.unlockedAt);
-      console.log(`[Achievements] Logro: ${ach.id} -> fecha original: "${u.unlockedAt}" -> formateada: "${fecha}"`);
-      timelineItems.push({
-        id: u.id,
-        icon: ach.icon,
-        name: ach.name,
-        description: ach.description || "",
-        unlockedAt: u.unlockedAt,
-        formattedDate: fecha,
-      });
+      unlockedCount++;
     }
   }
 
-  // Ordenar: más reciente primero
-  timelineItems.sort((a, b) => {
-    if (!a.unlockedAt || a.unlockedAt === "Desconocido") return 1;
-    if (!b.unlockedAt || b.unlockedAt === "Desconocido") return -1;
-    return String(b.unlockedAt).localeCompare(String(a.unlockedAt));
-  });
-
-  // --- 1. Timeline HTML (lista de logros con fecha) ---
-  const list = document.createElement("div");
-  list.className = "achievement-timeline-list";
-
-  timelineItems.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "achievement-timeline-item";
-    row.innerHTML = `
-      <div class="achievement-timeline-icon">${item.icon}</div>
-      <div class="achievement-timeline-info">
-        <span class="achievement-timeline-name">${item.name}</span>
-        ${item.description ? `<span class="achievement-timeline-desc">${item.description}</span>` : ""}
-      </div>
-      <div class="achievement-timeline-date">${item.formattedDate}</div>
-    `;
-    list.appendChild(row);
-  });
-
-  container.appendChild(list);
-
-  // --- 2. Gráfico de dona (opcional: si hay ACHIEVEMENTS definido) ---
+  // --- Gráfico de dona ---
   if (achievementsDefs.length > 0) {
     canvas.style.display = "block";
     const totalAchievements = achievementsDefs.length;
-    const unlockedCount = timelineItems.length;
     const lockedCount = totalAchievements - unlockedCount;
 
     window.achievementsChartInstance = new Chart(canvas, {
@@ -270,8 +235,7 @@ window.renderAchievementsChart = async function () {
       datasets: [
        {
         data: [unlockedCount, lockedCount],
-        backgroundColor: ["#6cc08a", "#e2e8f0"],
-        borderColor: ["#4a9e6a", "#cbd5e1"],
+        backgroundColor: ["#8988ff", "#3a3f47"],
         borderWidth: 2,
         hoverOffset: 8,
        },
@@ -284,8 +248,8 @@ window.renderAchievementsChart = async function () {
       plugins: {
        title: {
         display: true,
-        text: `🏆 Logros: ${unlockedCount}/${totalAchievements}`,
-        color: "#0f172a",
+        text: `Logros: ${unlockedCount}/${totalAchievements}`,
+        color: "#8988ff",
         font: { size: 13, weight: "bold" },
         padding: { bottom: 8 },
        },

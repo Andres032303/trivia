@@ -300,6 +300,99 @@ const TriviaDatabase = (function () {
     }
 
     // =============================================
+    // Wrong Answers (respuestas incorrectas)
+    // =============================================
+
+    async saveWrongAnswers(errors) {
+      if (_serverAvailable) {
+        try {
+          const result = await apiPost("/wrong-answers", { errors });
+          return result;
+        } catch (e) {
+          console.warn("Error al guardar respuestas incorrectas en servidor:", e);
+        }
+      }
+      // Fallback localStorage
+      try {
+        const key = "triviaWrongAnswers_" + (AuthManager.currentUser?.id || "0");
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        for (const err of errors) {
+          existing.push({
+            ...err,
+            date: new Date().toISOString(),
+          });
+        }
+        // Mantener máximo 500 errores
+        const trimmed = existing.slice(-500);
+        localStorage.setItem(key, JSON.stringify(trimmed));
+      } catch {}
+      return { success: true, count: errors.length };
+    }
+
+    async getTopWrongAnswers(limit = 10) {
+      if (_serverAvailable) {
+        try {
+          return await apiGet(`/wrong-answers/top?limit=${limit}`);
+        } catch (e) {
+          console.warn("Error al obtener top errores del servidor:", e);
+        }
+      }
+      // Fallback localStorage
+      try {
+        const key = "triviaWrongAnswers_" + (AuthManager.currentUser?.id || "0");
+        const errors = JSON.parse(localStorage.getItem(key) || "[]");
+        // Agrupar por pregunta
+        const grouped = {};
+        for (const err of errors) {
+          const mapKey = err.question + "|||" + err.correctAnswer;
+          if (!grouped[mapKey]) {
+            grouped[mapKey] = { question: err.question, correctAnswer: err.correctAnswer, failCount: 0, lastFailed: err.date };
+          }
+          grouped[mapKey].failCount++;
+          if (err.date > grouped[mapKey].lastFailed) {
+            grouped[mapKey].lastFailed = err.date;
+          }
+        }
+        const sorted = Object.values(grouped).sort((a, b) => b.failCount - a.failCount || (b.lastFailed || "").localeCompare(a.lastFailed || ""));
+        return sorted.slice(0, limit);
+      } catch {
+        return [];
+      }
+    }
+
+    async getWrongAnswersCount() {
+      if (_serverAvailable) {
+        try {
+          return await apiGet("/wrong-answers/count");
+        } catch (e) {
+          console.warn("Error al obtener conteo de errores del servidor:", e);
+        }
+      }
+      try {
+        const key = "triviaWrongAnswers_" + (AuthManager.currentUser?.id || "0");
+        const errors = JSON.parse(localStorage.getItem(key) || "[]");
+        const unique = new Set(errors.map(e => e.question));
+        return { total: errors.length, distinctQuestions: unique.size };
+      } catch {
+        return { total: 0, distinctQuestions: 0 };
+      }
+    }
+
+    async clearWrongAnswers() {
+      if (_serverAvailable) {
+        try {
+          return await apiDelete("/wrong-answers");
+        } catch (e) {
+          console.warn("Error al limpiar errores del servidor:", e);
+        }
+      }
+      try {
+        const key = "triviaWrongAnswers_" + (AuthManager.currentUser?.id || "0");
+        localStorage.removeItem(key);
+      } catch {}
+    }
+
+    // =============================================
     // Migración desde localStorage
     // =============================================
 

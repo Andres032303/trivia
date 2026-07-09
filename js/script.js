@@ -1,13 +1,13 @@
 const TIME_LIMIT = 15;
 
 const LEVELS = [
- { minStreak: 0, name: "Novato", icon: "⭐" },
- { minStreak: 3, name: "Aprendiz", icon: "🌟" },
- { minStreak: 5, name: "Conocedor", icon: "🔥" },
- { minStreak: 8, name: "Experto", icon: "💎" },
- { minStreak: 12, name: "Maestro", icon: "👑" },
- { minStreak: 16, name: "Genio", icon: "🧠" },
- { minStreak: 20, name: "Leyenda", icon: "🏆" },
+ { minStreak: 0, name: "Novato", icon: '<i class="fas fa-star progress-icon"></i>' },
+ { minStreak: 3, name: "Aprendiz", icon: '<i class="fas fa-star progress-icon"></i>' },
+ { minStreak: 5, name: "Conocedor", icon: '<i class="fas fa-fire progress-icon"></i>' },
+ { minStreak: 8, name: "Experto", icon: '<i class="fas fa-gem progress-icon"></i>' },
+ { minStreak: 12, name: "Maestro", icon: '<i class="fas fa-crown progress-icon"></i>' },
+ { minStreak: 16, name: "Genio", icon: '<i class="fas fa-brain progress-icon"></i>' },
+ { minStreak: 20, name: "Leyenda", icon: '<i class="fas fa-trophy progress-icon"></i>' },
 ];
 
 function getLevel(streak) {
@@ -130,6 +130,160 @@ const ACHIEVEMENTS = [
   desc: "Consigue 5 respuestas rápidas seguidas (<3s cada una)",
   icon: "🏃",
   check: (data) => data.bestFastStreak >= 5,
+ },
+ // ===== NUEVOS ACHIEVEMENTS (21) =====
+ // Progresión
+ {
+  id: "marathoner",
+  name: "Maratonista",
+  desc: "Juega 250 partidas",
+  icon: "🏃",
+  check: (data) => data.totalGames >= 250,
+ },
+ {
+  id: "living_legend",
+  name: "Leyenda Viviente",
+  desc: "Juega 500 partidas",
+  icon: "👑",
+  check: (data) => data.totalGames >= 500,
+ },
+ {
+  id: "collector",
+  name: "Coleccionista",
+  desc: "Desbloquea 10 logros diferentes",
+  icon: "🏅",
+  check: (data) => data.unlockedAchievements >= 10,
+ },
+ // Velocidad
+ {
+  id: "fast_3",
+  name: "Fuego Rápido",
+  desc: "Consigue 3 respuestas rápidas seguidas (<3s cada una)",
+  icon: "🔥",
+  check: (data) => data.bestFastStreak >= 3,
+ },
+ {
+  id: "fast_10",
+  name: "Velocista Experto",
+  desc: "Consigue 10 respuestas rápidas seguidas (<3s cada una)",
+  icon: "🚀",
+  check: (data) => data.bestFastStreak >= 10,
+ },
+ // Victorias consecutivas
+ {
+  id: "unbeatable",
+  name: "Imbatible",
+  desc: "Gana 5 partidas consecutivas (≥80%)",
+  icon: "🛡️",
+  check: (data) => data.consecutiveWins >= 5,
+ },
+ // Estadísticas
+ {
+  id: "golden_average",
+  name: "Promedio de Oro",
+  desc: "Mantén un promedio general ≥90% en 5+ partidas",
+  icon: "💹",
+  check: (data) => data.avgPercentage >= 90 && data.totalGames >= 5,
+ },
+ {
+  id: "thematic",
+  name: "Temático",
+  desc: "Juega 10 partidas con títulos diferentes",
+  icon: "📚",
+  check: (data) => data.uniqueTitles >= 10,
+ },
+ {
+  id: "all_terrain",
+  name: "Todoterreno",
+  desc: "Juega 20 partidas con títulos diferentes",
+  icon: "🌍",
+  check: (data) => data.uniqueTitles >= 20,
+ },
+ // Locos / Divertidos
+ {
+  id: "toasted",
+  name: "El Tostado",
+  desc: "Quédate sin tiempo en al menos una pregunta",
+  icon: "🍞",
+  check: (data) => data.timeOutCount >= 1,
+ },
+ {
+  id: "sleepyhead",
+  name: "Dormilón",
+  desc: "Quédate sin tiempo 3+ veces en una misma partida",
+  icon: "😴",
+  check: (data) => data.timeOutCount >= 3,
+ },
+ {
+  id: "punished",
+  name: "El Castigado",
+  desc: "Quédate sin tiempo en TODAS las preguntas de una partida",
+  icon: "🚷",
+  check: (data) => data.allTimeOuts,
+ },
+ // NEGATIVOS
+ {
+  id: "field_day",
+  name: "Día de Campo",
+  desc: "No aciertes NI UNA respuesta en una partida (mín. 5 preguntas)",
+  icon: "🌾",
+  check: (data) => data.percentage === 0 && data.total >= 5,
+ },
+ {
+  id: "butterfingers",
+  name: "Manos de Mantequilla",
+  desc: "Falla 5 preguntas seguidas en una partida",
+  icon: "🧈",
+  check: (data) => data.worstStreak >= 5,
+ },
+ {
+  id: "worst_streak",
+  name: "Peor Racha",
+  desc: "Falla 10 preguntas seguidas en una partida",
+  icon: "🚽",
+  check: (data) => data.worstStreak >= 10,
+ },
+ {
+  id: "elusive",
+  name: "El Esquivo",
+  desc: "Salta 5+ preguntas en una misma partida",
+  icon: "🏃‍♂️‍➡️",
+  check: (data) => data.totalSkips >= 5,
+ },
+ {
+  id: "did_you_read",
+  name: "¿Leíste las preguntas?",
+  desc: "Obtén 0% en 2 partidas SEGUIDAS",
+  icon: "🙈",
+  check: (data) => data.zeroScoreStreak >= 2,
+ },
+ {
+  id: "worst_player",
+  name: "Peor Jugador del Mundo",
+  desc: "Obtén 0% en 5 partidas diferentes",
+  icon: "💀",
+  check: (data) => data.zeroScoreGames >= 5,
+ },
+ {
+  id: "speedrunner_fail",
+  name: "Speedrunner (del fracaso)",
+  desc: "Pierde una partida en menos de 30 segundos totales",
+  icon: "🏁",
+  check: (data) => !data.isVictory && data.totalTime < 30 && data.total >= 5,
+ },
+ {
+  id: "cold_start",
+  name: "Racha Helada",
+  desc: "Falla las primeras 3 preguntas de una partida",
+  icon: "❄️",
+  check: (data) => data.coldStartFails >= 3,
+ },
+ {
+  id: "resurrected",
+  name: "El Resucitado",
+  desc: "Remonta y gana después de ir 0/5",
+  icon: "🧟‍♂️",
+  check: (data) => data.isVictory && data.comeback,
  },
 ];
 
@@ -262,6 +416,19 @@ const StateManager = {
   questionStartTime: 0,
   fastAnswerStreak: 0,
   bestFastStreak: 0,
+  // Nuevas variables para achievements
+  timeOutCount: 0,
+  totalSkips: 0,
+  worstStreak: 0,
+  currentFailStreak: 0,
+  totalTime: 0,
+  consecutiveWins: 0,
+  zeroScoreGames: 0,
+  lastGamePercentage: 0,
+  coldStartFails: 0,
+  wasAtZero: false,
+  zeroScoreStreak: 0,
+  uniqueTitles: [],
   reset() {
    this.currentQuestionIndex = 0;
    this.userScore = 0;
@@ -278,6 +445,20 @@ const StateManager = {
    this.questionStartTime = 0;
    this.fastAnswerStreak = 0;
    this.bestFastStreak = 0;
+   // Resetear nuevas variables
+   this.timeOutCount = 0;
+   this.totalSkips = 0;
+   this.worstStreak = 0;
+   this.currentFailStreak = 0;
+   this.totalTime = 0;
+   this.consecutiveWins = 0;
+   this.zeroScoreGames = 0;
+   this.lastGamePercentage = 0;
+   this.coldStartFails = 0;
+   this.wasAtZero = false;
+   this.zeroScoreStreak = 0;
+   this.uniqueTitles = [];
+   _currentGameErrors = [];
   },
  clearTimer() {
   if (this.timerInterval) {
@@ -341,6 +522,11 @@ const DOM = {
   // Achievements chart
   achievementsChartContainer: document.getElementById("achievementsChartContainer"),
   achievementsChart: document.getElementById("achievementsChart"),
+  // Dashboard badges
+  badgeStreak: document.getElementById("badgeStreak"),
+  badgeLevel: document.getElementById("badgeLevel"),
+  badgeGames: document.getElementById("badgeGames"),
+  badgeBestStreak: document.getElementById("badgeBestStreak"),
 };
 
 let isPaused = false;
@@ -360,7 +546,7 @@ const AuthManager = {
   const logoutBtn = document.getElementById("logoutBtn");
   if (user) {
    logoutBtn.classList.remove("hidden");
-   logoutBtn.textContent = `✘ ${user.username}`;
+    logoutBtn.textContent = `✘ Cerrar sesión`;
   } else {
    logoutBtn.classList.add("hidden");
   }
@@ -410,6 +596,11 @@ const AuthManager = {
 // =============================================
 // Utilidades
 // =============================================
+
+function capitalizeFirstLetter(str) {
+  if (!str) return str;
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
 
 function parseItems(text) {
  return text
@@ -749,11 +940,28 @@ function handleTimeOut() {
  StateManager.isLocked = true;
  clearSuggestionButtons();
  const current = StateManager.quizData[StateManager.currentQuestionIndex];
+ // Registrar error
+ _currentGameErrors.push({
+  question: current.pregunta,
+  correctAnswer: current.respuesta,
+  userAnswer: "⏰ Tiempo",
+  gameTitle: StateManager.lastTitle,
+  wasTimeout: true,
+  wasSkip: false,
+ });
  addMessageToChat("system","⏰ TIEMPO","¡Se acabó el tiempo!");
  addMessageToChat("incorrect","❌ INCORRECTO",`La respuesta correcta era: ${current.respuesta}`);
  SoundFX.incorrect();
  StateManager.currentStreak = 0;
  StateManager.fastAnswerStreak = 0;
+ // Tracking para achievements
+ StateManager.timeOutCount++;
+ StateManager.currentFailStreak++;
+ if (StateManager.currentFailStreak > StateManager.worstStreak) {
+  StateManager.worstStreak = StateManager.currentFailStreak;
+ }
+ StateManager.totalTime += TIME_LIMIT;
+ StateManager.coldStartFails++;
  StateManager.currentQuestionIndex++;
  updateStats();
  setTimeout(() => { StateManager.isLocked = false; showCurrentQuestion(); }, 1000);
@@ -762,7 +970,7 @@ function handleTimeOut() {
 function updateStreakAndLevel() {
  const level = getLevel(StateManager.currentStreak);
  DOM.streakDisplay.textContent = `🔥 ${StateManager.currentStreak}`;
- DOM.levelDisplay.textContent = `${level.icon} ${level.name}`;
+ DOM.levelDisplay.innerHTML = `${level.icon} ${level.name}`;
 }
 
 function updateStats() {
@@ -792,9 +1000,25 @@ function handleSkip() {
  clearSuggestionButtons();
  document.getElementById("skipBtn").classList.add("hidden");
  const current = StateManager.quizData[StateManager.currentQuestionIndex];
+ // Registrar error
+ _currentGameErrors.push({
+  question: current.pregunta,
+  correctAnswer: current.respuesta,
+  userAnswer: "⏭️ Saltado",
+  gameTitle: StateManager.lastTitle,
+  wasTimeout: false,
+  wasSkip: true,
+ });
  addMessageToChat("system","⏭️ SALTADO",`Pregunta saltada. La respuesta era: ${current.respuesta}`);
  StateManager.currentStreak = 0;
  StateManager.fastAnswerStreak = 0;
+ // Tracking para achievements
+ StateManager.totalSkips++;
+ StateManager.currentFailStreak++;
+ if (StateManager.currentFailStreak > StateManager.worstStreak) {
+  StateManager.worstStreak = StateManager.currentFailStreak;
+ }
+ StateManager.coldStartFails++;
  StateManager.currentQuestionIndex++;
  updateStats();
  setTimeout(() => { StateManager.isLocked = false; showCurrentQuestion(); }, 800);
@@ -819,6 +1043,8 @@ function handleUserAnswer(userAnswerText) {
   if (isCorrect) {
    StateManager.userScore++;
    StateManager.currentStreak++;
+   // Resetear racha de fallos al acertar
+   StateManager.currentFailStreak = 0;
    if (StateManager.currentStreak > StateManager.bestStreak) { StateManager.bestStreak = StateManager.currentStreak; }
    const level = getLevel(StateManager.currentStreak);
    addMessageToChat("correct","✅ CORRECTO","¡Respuesta acertada! +1 punto.");
@@ -844,6 +1070,21 @@ function handleUserAnswer(userAnswerText) {
   } else {
    StateManager.currentStreak = 0;
    StateManager.fastAnswerStreak = 0;
+   // Registrar error
+   _currentGameErrors.push({
+    question: current.pregunta,
+    correctAnswer: current.respuesta,
+    userAnswer: answerText,
+    gameTitle: StateManager.lastTitle,
+    wasTimeout: false,
+    wasSkip: false,
+   });
+   // Tracking para achievements
+   StateManager.currentFailStreak++;
+   if (StateManager.currentFailStreak > StateManager.worstStreak) {
+    StateManager.worstStreak = StateManager.currentFailStreak;
+   }
+   StateManager.totalTime += elapsed;
    addMessageToChat("incorrect","❌ INCORRECTO",`La respuesta correcta era: ${current.respuesta}`);
    SoundFX.incorrect();
   }
@@ -851,6 +1092,52 @@ function handleUserAnswer(userAnswerText) {
   updateStats();
   setTimeout(() => { StateManager.isLocked = false; showCurrentQuestion(); }, 600);
  }, 800);
+}
+
+// =============================================
+// Dashboard Badges
+// =============================================
+
+async function updateDashboardBadges() {
+  // Actualizar badges del dashboard con datos del jugador
+  const level = getLevel(StateManager.currentStreak || 0);
+  if (DOM.badgeStreak) DOM.badgeStreak.textContent = ` ${StateManager.currentStreak || 0}`;
+  
+  // Actualizar badge de nivel manteniendo el icono como elemento hermano separado
+  if (DOM.badgeLevel) {
+    DOM.badgeLevel.textContent = level.name;
+    // Actualizar el <i class="progress-icon"> hermano dentro del badge-level
+    const badgeLevelItem = document.querySelector('.badge-item.badge-level');
+    if (badgeLevelItem) {
+      // Extraer las clases del icono desde level.icon HTML
+      const temp = document.createElement('div');
+      temp.innerHTML = level.icon;
+      const newIcon = temp.querySelector('i');
+      if (newIcon) {
+        let iconEl = badgeLevelItem.querySelector('.progress-icon');
+        if (iconEl) {
+          iconEl.className = newIcon.className;
+        } else {
+          // Si no existe el icono, crearlo
+          iconEl = document.createElement('i');
+          iconEl.className = newIcon.className;
+          badgeLevelItem.appendChild(iconEl);
+        }
+      }
+    }
+  }
+
+  // Obtener partidas totales y mejor racha desde el historial
+  try {
+    const history = await getHistory();
+    const totalGames = history.length;
+    const bestStreak = Math.max(...history.map(e => e.bestStreak || 0), StateManager.bestStreak || 0);
+    if (DOM.badgeGames) DOM.badgeGames.textContent = `${totalGames}`;
+    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `${bestStreak}`;
+  } catch {
+    if (DOM.badgeGames) DOM.badgeGames.textContent = `0`;
+    if (DOM.badgeBestStreak) DOM.badgeBestStreak.textContent = `0`;
+  }
 }
 
 // =============================================
@@ -967,7 +1254,22 @@ async function checkAchievements(gameData) {
   totalGames = h.length;
   bestStreak = Math.max(...h.map(e => e.bestStreak || 0), StateManager.bestStreak || 0);
  }
- const data = { ...gameData, totalGames, bestStreak, bestFastStreak: gameData.bestFastStreak || 0 };
+ // Calcular logros desbloqueados actualmente
+ const unlocked = await getAchievements();
+ const unlockedCount = unlocked.length;
+ // Calcular promedio general histórico
+ const h = await getHistory();
+ const totalScoreSum = h.reduce((sum, e) => sum + (e.score || 0), 0);
+ const totalQuestionsSum = h.reduce((sum, e) => sum + (e.total || 0), 0);
+ const avgPercentage = totalQuestionsSum > 0 ? Math.round((totalScoreSum / totalQuestionsSum) * 100) : 0;
+ const data = {
+  ...gameData,
+  totalGames,
+  bestStreak,
+  bestFastStreak: gameData.bestFastStreak || 0,
+  unlockedAchievements: unlockedCount,
+  avgPercentage,
+ };
  let newAchievements = [];
  for (const ach of ACHIEVEMENTS) {
   if (ach.check(data)) {
@@ -1025,9 +1327,55 @@ async function endGame() {
   DOM.resultTitle.className = `result-title ${isVictory ? "victory" : "defeat"}`;
   DOM.resultScore.textContent = `${score} / ${total} — ${Math.round(percentage)}%`;
   let msg = isVictory ? "¡Tu resultado es increíble! Has demostrado un conocimiento sólido y preciso." : "Tu resultado no es el esperado. Revisa tus conocimientos y vuelve a intentarlo.";
-  if (StateManager.bestStreak >= 3) msg += `\nMejor racha: ${StateManager.bestStreak} aciertos consecutivos (${bestLevel.icon} ${bestLevel.name}).`;
+  if (StateManager.bestStreak >= 3) msg += `\nMejor racha: ${StateManager.bestStreak} aciertos consecutivos (${bestLevel.name}).`;
   DOM.resultMessage.textContent = msg;
-  const gameData = { isVictory, percentage: Math.round(percentage), total, score, bestFastStreak: StateManager.bestFastStreak };
+  // Recolectar datos para achievements
+  const isZeroScore = percentage === 0;
+  if (isZeroScore && StateManager.lastGamePercentage === 0) {
+   StateManager.zeroScoreStreak++;
+  } else if (isZeroScore) {
+   StateManager.zeroScoreStreak = 1;
+  } else {
+   StateManager.zeroScoreStreak = 0;
+  }
+  StateManager.lastGamePercentage = Math.round(percentage);
+  if (isZeroScore) {
+   StateManager.zeroScoreGames = (StateManager.zeroScoreGames || 0) + 1;
+  }
+  // Trackear victorias consecutivas
+  if (isVictory) {
+   StateManager.consecutiveWins++;
+  } else {
+   StateManager.consecutiveWins = 0;
+  }
+  // Trackear títulos únicos
+  if (StateManager.lastTitle && !StateManager.uniqueTitles.includes(StateManager.lastTitle)) {
+   StateManager.uniqueTitles.push(StateManager.lastTitle);
+  }
+  // Detectar remontada (estuvo en 0 y ganó)
+  const wasAtZero = StateManager.wasAtZero;
+  const comeback = wasAtZero && score > 0 && isVictory;
+  // allTimeOuts: si todas las preguntas se fueron por tiempo
+  const allTimeOuts = StateManager.totalQuestions > 0 && StateManager.timeOutCount === StateManager.totalQuestions;
+  
+  const gameData = {
+   isVictory,
+   percentage: Math.round(percentage),
+   total,
+   score,
+   bestFastStreak: StateManager.bestFastStreak,
+   timeOutCount: StateManager.timeOutCount,
+   totalSkips: StateManager.totalSkips,
+   worstStreak: StateManager.worstStreak,
+   totalTime: Math.round(StateManager.totalTime),
+   coldStartFails: StateManager.coldStartFails,
+   allTimeOuts,
+   comeback,
+   consecutiveWins: StateManager.consecutiveWins,
+   zeroScoreStreak: StateManager.zeroScoreStreak,
+   zeroScoreGames: StateManager.zeroScoreGames,
+   uniqueTitles: StateManager.uniqueTitles.length,
+  };
   const newAchievements = await checkAchievements(gameData);
   const achContainer = document.getElementById("resultAchievements");
   if (newAchievements.length > 0) {
@@ -1039,9 +1387,90 @@ async function endGame() {
     achContainer.appendChild(badge);
    });
   } else { achContainer.classList.add("hidden"); }
+  // Guardar errores de esta partida
+  if (_currentGameErrors.length > 0 && window.DB && window.DB.saveWrongAnswers) {
+   try {
+    await window.DB.saveWrongAnswers(_currentGameErrors);
+   } catch (e) {
+    console.warn("Error al guardar respuestas incorrectas:", e);
+   }
+  }
   await renderAchievements();
   if (isVictory) { SoundFX.victory(); setTimeout(() => launchConfetti(100), 300); }
  }, 500);
+}
+
+// =============================================
+// Errores frecuentes
+// =============================================
+
+async function renderWrongAnswers() {
+ const container = document.getElementById("wrongAnswersSection");
+ const list = document.getElementById("wrongAnswersList");
+ const practiceBtn = document.getElementById("practiceWrongBtn");
+ if (!container || !list) return;
+
+ // Obtener el conteo primero para decidir si mostrar la sección
+ let countData;
+ if (window.DB && window.DB.getWrongAnswersCount) {
+  try { countData = await window.DB.getWrongAnswersCount(); } catch { countData = { total: 0, distinctQuestions: 0 }; }
+ } else { countData = { total: 0, distinctQuestions: 0 }; }
+
+ if (countData.total === 0) {
+  container.classList.add("hidden");
+  return;
+ }
+ container.classList.remove("hidden");
+
+ // Mostrar resumen
+ document.getElementById("wrongAnswersCount").textContent = `${countData.distinctQuestions} preguntas (${countData.total} errores)`;
+
+ // Obtener top preguntas falladas
+ let top;
+ if (window.DB && window.DB.getTopWrongAnswers) {
+  try { top = await window.DB.getTopWrongAnswers(10); } catch { top = []; }
+ } else { top = []; }
+
+ list.innerHTML = "";
+ if (!top || top.length === 0) {
+  list.innerHTML = '<div class="wrong-empty">Cargando...</div>';
+  return;
+ }
+
+ top.forEach((item, index) => {
+  const div = document.createElement("div");
+  div.className = "wrong-item";
+  const rank = document.createElement("span");
+  rank.className = "wrong-rank";
+  rank.textContent = `#${index + 1}`;
+  const info = document.createElement("div");
+  info.className = "wrong-info";
+  const question = document.createElement("span");
+  question.className = "wrong-question";
+  question.textContent = item.question;
+  const detail = document.createElement("span");
+  detail.className = "wrong-detail";
+  detail.textContent = `Fallada ${item.failCount} vez/veces · Respuesta: ${item.correctAnswer}`;
+  info.appendChild(question);
+  info.appendChild(detail);
+  div.appendChild(rank);
+  div.appendChild(info);
+  list.appendChild(div);
+ });
+
+ // Configurar botón de practicar
+ practiceBtn.onclick = async function() {
+  if (!top || top.length === 0) return;
+  // Cargar preguntas en modo dual
+  DOM.inputModeSelector.value = "dual";
+  switchInputMode("dual");
+  DOM.titleInput.value = "📚 Repaso de errores frecuentes";
+  DOM.questionsInput.value = top.map(t => t.question).join(", ");
+  DOM.answersInput.value = top.map(t => t.correctAnswer).join(", ");
+  updatePreviewBtn();
+  showError(`✅ Cargadas ${top.length} preguntas para repasar. ¡A practicar!`);
+  DOM.startScreen.scrollIntoView({ behavior: "smooth" });
+ };
 }
 
 // =============================================
@@ -1085,14 +1514,64 @@ function initGame() {
 }
 
 // =============================================
+// Reset de inputs de configuración
+// =============================================
+
+function resetAllInputs() {
+  // Limpiar todos los títulos
+  DOM.titleInput.value = "";
+  DOM.titleInput2.value = "";
+  DOM.titleInput3.value = "";
+  DOM.titleInput4.value = "";
+
+  // Limpiar campos del modo dual (clásico)
+  DOM.questionsInput.value = "";
+  DOM.answersInput.value = "";
+
+  // Limpiar campo unificado
+  DOM.unifiedTextarea.value = "";
+  DOM.unifiedPreview.classList.add("hidden");
+  DOM.unifiedCount.textContent = "0";
+
+  // Limpiar editor visual por pares (dejar solo una fila vacía)
+  DOM.pairsEditor.innerHTML = `
+    <div class="pair-row">
+      <input type="text" class="pair-question" placeholder="Pregunta" />
+      <input type="text" class="pair-answer" placeholder="Respuesta" />
+      <button class="pair-remove" aria-label="Eliminar par">✕</button>
+    </div>`;
+  // Re-asignar eventos a la fila inicial
+  DOM.pairsEditor.querySelector(".pair-remove").addEventListener("click", function () {
+    this.closest(".pair-row").remove();
+    updatePreviewBtn();
+  });
+  DOM.pairsEditor.querySelectorAll("input").forEach((input) => {
+    input.addEventListener("input", updatePreviewBtn);
+  });
+
+  // Limpiar carga de archivo
+  DOM.fileInput.value = "";
+  DOM.filePreview.classList.add("hidden");
+  DOM.fileCount.textContent = "0";
+  window._fileData = null;
+
+  // Ocultar vista previa y limpiar error
+  document.getElementById("previewArea").classList.add("hidden");
+  document.getElementById("previewBtn").classList.add("hidden");
+  document.getElementById("previewBtn").textContent = "👁️ Vista Previa";
+  clearError();
+}
+
+// =============================================
 // Reset
 // =============================================
 
 async function restartApp() {
+REPLACE
  StateManager.reset(); isPaused = false;
  DOM.chatContainer.innerHTML = "";
- DOM.progressBar.style.width = "0%"; DOM.scoreDisplay.textContent = "🎯 0"; DOM.streakDisplay.textContent = "🔥 0";
- DOM.levelDisplay.textContent = "⭐ Novato"; DOM.timerDisplay.textContent = "⏱️ 15s";
+ DOM.progressBar.style.width = "0%"; DOM.scoreDisplay.textContent = "🎯 0"; DOM.streakDisplay.textContent = "0";
+ DOM.levelDisplay.textContent = "Novato"; DOM.timerDisplay.textContent = "⏱️ 15s";
  DOM.timerDisplay.classList.remove("warning","danger"); DOM.timerBar.classList.remove("warning","danger");
  DOM.timerBar.style.width = "100%"; DOM.progressDisplay.textContent = "📄 0 / 0";
  document.getElementById("skipBtn").classList.add("hidden");
@@ -1100,6 +1579,8 @@ async function restartApp() {
  if (pauseBtn) { pauseBtn.classList.remove("paused"); pauseBtn.textContent = "⏸️"; }
  clearSuggestionButtons(); showScreen("start"); DOM.questionsInput.focus();
  await renderHistory(); await renderAchievements();
+ await renderWrongAnswers();
+ await updateDashboardBadges();
 }
 
 // =============================================
@@ -1208,7 +1689,7 @@ async function handleLogin() {
   } else {
    result = await AuthManager.register(username, password);
   }
-  showLoginSuccess(_loginMode === "login" ? `✅ Bienvenido ${result.user.username}` : `✅ Usuario ${result.user.username} creado`);
+  showLoginSuccess(_loginMode === "login" ? `✅ Bienvenido ${capitalizeFirstLetter(result.user.username)}` : `✅ Usuario ${capitalizeFirstLetter(result.user.username)} creado`);
   // Pasar a la app
   setTimeout(() => {
    AuthManager.showApp();
@@ -1221,16 +1702,185 @@ async function handleLogin() {
  }
 }
 
+// =============================================
+// Ranking global
+// =============================================
+
+async function fetchAndRenderRanking() {
+	const rankingList = document.getElementById("rankingList");
+	if (!rankingList) return;
+
+	try {
+		const response = await fetch("/api/ranking");
+		if (!response.ok) throw new Error("Error al obtener ranking");
+		const ranking = await response.json();
+
+		if (!ranking || ranking.length === 0) {
+			rankingList.innerHTML = '<div class="ranking-empty">Aún no hay jugadores con logros.</div>';
+			return;
+		}
+
+		rankingList.innerHTML = "";
+		ranking.forEach((player) => {
+			const item = document.createElement("div");
+			item.className = `ranking-item pos-${player.position}`;
+
+			// Posición
+			const posDiv = document.createElement("div");
+			posDiv.className = "ranking-position";
+			posDiv.textContent = player.position;
+
+			// Info
+			const infoDiv = document.createElement("div");
+			infoDiv.className = "ranking-info";
+
+			const nameSpan = document.createElement("span");
+			nameSpan.className = "ranking-username";
+			nameSpan.textContent = capitalizeFirstLetter(player.username);
+
+			const countSpan = document.createElement("span");
+			countSpan.className = "ranking-count";
+			countSpan.textContent = `${player.achievementCount} logro${player.achievementCount !== 1 ? "s" : ""}`;
+
+			infoDiv.appendChild(nameSpan);
+			infoDiv.appendChild(countSpan);
+
+			// Logros (top 3)
+			if (player.topAchievements && player.topAchievements.length > 0) {
+				const achContainer = document.createElement("div");
+				achContainer.className = "ranking-achievements";
+
+				player.topAchievements.forEach((ach) => {
+					const achDef = typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.find((a) => a.id === ach.id) : null;
+					const badge = document.createElement("span");
+					badge.className = "ranking-achievement-badge";
+					if (achDef) {
+						badge.innerHTML = `<span class="ach-icon">${achDef.icon}</span> ${achDef.name}`;
+					} else {
+						badge.innerHTML = `<span class="ach-icon">🏅</span> ${ach.id}`;
+					}
+					achContainer.appendChild(badge);
+				});
+
+				infoDiv.appendChild(achContainer);
+			}
+
+			// Si es el #1, agregar confetti al hacer hover
+			if (player.position === 1) {
+				item.style.cursor = "pointer";
+				item.addEventListener("mouseenter", () => {
+					launchConfetti(40);
+				});
+			}
+
+			item.appendChild(posDiv);
+			item.appendChild(infoDiv);
+			rankingList.appendChild(item);
+		});
+	} catch (err) {
+		console.warn("Error al cargar ranking:", err);
+		if (rankingList) {
+			rankingList.innerHTML = '<div class="ranking-error">⚠️ Servidor no disponible</div>';
+		}
+	}
+}
+
+// =============================================
+// Card de Perfil de Usuario
+// =============================================
+
+function getInitials(name) {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
+}
+
+function getAvatarColor(name) {
+  if (!name) return "#3b82f6";
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash) % 360;
+  return `hsl(${hue}, 55%, 50%)`;
+}
+
+async function renderProfileCard() {
+  const avatarEl = document.getElementById("profileAvatar");
+  const nameEl = document.getElementById("profileName");
+  const achievementsEl = document.getElementById("profileAchievements");
+  if (!avatarEl || !nameEl || !achievementsEl) return;
+
+  const user = AuthManager.currentUser;
+  if (!user) {
+    avatarEl.textContent = "?";
+    avatarEl.style.background = "#94a3b8";
+    nameEl.textContent = "Invitado";
+    achievementsEl.innerHTML = '<div class="profile-no-achievements">Inicia sesión para ver tu perfil</div>';
+    return;
+  }
+
+  // Avatar
+  const initials = getInitials(user.username);
+  avatarEl.textContent = initials;
+  avatarEl.style.background = getAvatarColor(user.username);
+
+  // Nombre
+  nameEl.textContent = capitalizeFirstLetter(user.username);
+
+  // Logros (últimos 3)
+  try {
+    const achievements = await DB.getAchievements();
+    if (achievements && achievements.length > 0) {
+      // Ordenar por unlockedAt descendente y tomar los 3 más recientes
+      const sorted = [...achievements].sort((a, b) => {
+        const dateA = new Date(a.unlockedAt || 0);
+        const dateB = new Date(b.unlockedAt || 0);
+        return dateB - dateA;
+      });
+      const last3 = sorted.slice(0, 3);
+      achievementsEl.innerHTML = "";
+      last3.forEach((ach) => {
+        const achDef = ACHIEVEMENTS.find((a) => a.id === ach.id);
+        if (achDef) {
+          const item = document.createElement("span");
+          item.className = "profile-achievement-item";
+          item.innerHTML = `${achDef.icon} ${achDef.name}`;
+          achievementsEl.appendChild(item);
+        } else {
+          const item = document.createElement("span");
+          item.className = "profile-achievement-item";
+          item.textContent = `🏅 ${ach.id}`;
+          achievementsEl.appendChild(item);
+        }
+      });
+    } else {
+      achievementsEl.innerHTML = '<div class="profile-no-achievements">Aún sin logros</div>';
+    }
+  } catch (e) {
+    console.warn("Error al cargar logros para perfil:", e);
+    achievementsEl.innerHTML = '<div class="profile-no-achievements">Error al cargar logros</div>';
+  }
+}
+
 function afterLogin() {
- renderHistory();
- renderAchievements();
- SoundState.init();
- switchInputMode("dual");
+	renderProfileCard();
+	renderHistory();
+	renderAchievements();
+	fetchAndRenderRanking();
+	SoundState.init();
+	switchInputMode("dual");
+	renderWrongAnswers();
+	updateDashboardBadges();
 }
 
 async function handleLogout() {
  await AuthManager.logout();
  AuthManager.showLoginScreen();
+ fetchAndRenderRanking();
  DOM.loginUsername.value = "";
  DOM.loginPassword.value = "";
  showLoginError("");
@@ -1249,6 +1899,8 @@ function closeResultScreen() {
  DOM.questionsInput.focus();
  renderHistory();
  renderAchievements();
+ renderWrongAnswers();
+ updateDashboardBadges();
 }
 
 function setupEventListeners() {
@@ -1260,6 +1912,8 @@ function setupEventListeners() {
  document.getElementById("soundToggleBtn").addEventListener("click", () => { SoundState.toggle(); });
  document.getElementById("skipBtn").addEventListener("click", handleSkip);
  document.getElementById("previewBtn").addEventListener("click", togglePreview);
+
+ document.getElementById("resetInputsBtn").addEventListener("click", resetAllInputs);
 
  DOM.inputModeSelector.addEventListener("change", (e) => { switchInputMode(e.target.value); updatePreviewBtn(); });
  DOM.unifiedTextarea.addEventListener("input", () => {
@@ -1329,22 +1983,25 @@ async function bootstrap() {
 
  setupEventListeners();
 
- // Verificar si hay sesión activa
- try {
-  const user = await AuthManager.checkSession();
-  if (user) {
-   console.log(`👤 Sesión activa: ${user.username}`);
-   AuthManager.showApp();
-   afterLogin();
-  } else {
+  // Cargar ranking global (incluso antes de login)
+  fetchAndRenderRanking();
+
+  // Verificar si hay sesión activa
+  try {
+   const user = await AuthManager.checkSession();
+   if (user) {
+    console.log(`👤 Sesión activa: ${user.username}`);
+    AuthManager.showApp();
+    afterLogin();
+   } else {
+    AuthManager.showLoginScreen();
+    setLoginMode("login");
+   }
+  } catch (e) {
+   console.warn("No se pudo verificar sesión, mostrando login:", e);
    AuthManager.showLoginScreen();
    setLoginMode("login");
   }
- } catch (e) {
-  console.warn("No se pudo verificar sesión, mostrando login:", e);
-  AuthManager.showLoginScreen();
-  setLoginMode("login");
- }
 }
 
 document.addEventListener("DOMContentLoaded", bootstrap);

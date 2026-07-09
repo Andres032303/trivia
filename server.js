@@ -59,6 +59,19 @@ db.exec(`
     PRIMARY KEY (key, userId),
     FOREIGN KEY (userId) REFERENCES users(id)
   );
+
+  CREATE TABLE IF NOT EXISTS wrong_answers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId INTEGER NOT NULL DEFAULT 0,
+    question TEXT NOT NULL,
+    correctAnswer TEXT NOT NULL,
+    userAnswer TEXT NOT NULL,
+    gameTitle TEXT DEFAULT '',
+    date TEXT DEFAULT (datetime('now', 'localtime')),
+    wasTimeout INTEGER NOT NULL DEFAULT 0,
+    wasSkip INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (userId) REFERENCES users(id)
+  );
 `);
 
 // Migrar tablas antiguas si no tienen userId (solo primera ejecución)
@@ -422,6 +435,137 @@ app.post("/api/settings", requireAuth, (req, res) => {
   } catch (err) {
     console.error("Error POST /api/settings:", err);
     res.status(500).json({ error: "Error al guardar configuración" });
+  }
+});
+
+// =============================================
+// API - Wrong Answers (protegido)
+// =============================================
+
+// POST /api/wrong-answers - Guardar lote de errores de una partida
+app.post("/api/wrong-answers", requireAuth, (req, res) => {
+  try {
+    const { errors } = req.body;
+    if (!Array.isArray(errors) || errors.length === 0) {
+      return res.status(400).json({ error: "Se requiere un array de errores" });
+    }
+
+    const insert = db.prepare(`
+      INSERT INTO wrong_answers (userId, question, correctAnswer, userAnswer, gameTitle, wasTimeout, wasSkip)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const insertMany = db.transaction((items) => {
+      for (const item of items) {
+        insert.run(
+          req.session.userId,
+          item.question || "",
+          item.correctAnswer || "",
+          item.userAnswer || "",
+          item.gameTitle || "",
+          item.wasTimeout ? 1 : 0,
+          item.wasSkip ? 1 : 0
+        );
+      }
+    });
+
+    insertMany(errors);
+    res.json({ success: true, count: errors.length });
+  } catch (err) {
+    console.error("Error POST /api/wrong-answers:", err);
+    res.status(500).json({ error: "Error al guardar respuestas incorrectas" });
+  }
+});
+
+// GET /api/wrong-answers/top - Obtener las preguntas más falladas por el usuario
+app.get("/api/wrong-answers/top", requireAuth, (req, res) => {
+  try {
+    const limit = Math.min(parseInt(req.query.limit) || 10, 50);
+    const rows = db.prepare(`
+      SELECT question, correctAnswer, COUNT(*) as failCount, MAX(date) as lastFailed
+      FROM wrong_answers
+      WHERE userId = ?
+      GROUP BY question, correctAnswer
+      ORDER BY failCount DESC, lastFailed DESC
+      LIMIT ?
+    `).all(req.session.userId, limit);
+
+    res.json(rows);
+  } catch (err) {
+    console.error("Error GET /api/wrong-answers/top:", err);
+    res.status(500).json({ error: "Error al obtener respuestas incorrectas" });
+  }
+});
+
+// GET /api/wrong-answers/count - Obtener total de errores del usuario
+app.get("/api/wrong-answers/count", requireAuth, (req, res) => {
+  try {
+    const row = db.prepare("SELECT COUNT(*) as total FROM wrong_answers WHERE userId = ?").get(req.session.userId);
+    const distinctRow = db.prepare("SELECT COUNT(DISTINCT question) as distinctQuestions FROM wrong_answers WHERE userId = ?").get(req.session.userId);
+    res.json({
+      total: row.total,
+      distinctQuestions: distinctRow.distinctQuestions,
+    });
+  } catch (err) {
+    console.error("Error GET /api/wrong-answers/count:", err);
+    res.status(500).json({ error: "Error al obtener conteo" });
+  }
+});
+
+// DELETE /api/wrong-answers - Limpiar todos los errores del usuario
+app.delete("/api/wrong-answers", requireAuth, (req, res) => {
+  try {
+    db.prepare("DELETE FROM wrong_answers WHERE userId = ?").run(req.session.userId);
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Error DELETE /api/wrong-answers:", err);
+    res.status(500).json({ error: "Error al limpiar respuestas incorrectas" });
+  }
+});
+
+// =============================================
+// API - Ranking global (público, sin autenticación)
+// =============================================
+
+// GET /api/ranking - Top 5 jugadores con más logros
+app.get("/api/ranking", (req, res) => {
+  try {
+    // Obtener los 5 usuarios con más logros
+    const topUsers = db.prepare(`
+      SELECT u.id, u.username, COUNT(a.id) as achievementCount
+      FROM users u
+      INNER JOIN achievements a ON a.userId = u.id
+      GROUP BY u.id, u.username
+      ORDER BY achievementCount DESC, u.username ASC
+      LIMIT 5
+    `).all();
+
+    // Para cada usuario, obtener sus 3 logros más recientes
+    const ranking = topUsers.map((user, index) => {
+      const achievements = db.prepare(`
+        SELECT id, unlockedAt
+        FROM achievements
+        WHERE userId = ?
+        ORDER BY unlockedAt DESC
+        LIMIT 3
+      `).all(user.id);
+
+      return {
+        position: index + 1,
+        userId: user.id,
+        username: user.username,
+        achievementCount: user.achievementCount,
+        topAchievements: achievements.map(a => ({
+          id: a.id,
+          unlockedAt: a.unlockedAt
+        }))
+      };
+    });
+
+    res.json(ranking);
+  } catch (err) {
+    console.error("Error GET /api/ranking:", err);
+    res.status(500).json({ error: "Error al obtener ranking" });
   }
 });
 
