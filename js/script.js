@@ -1514,10 +1514,60 @@ function initGame() {
 }
 
 // =============================================
+// Reset de inputs de configuración
+// =============================================
+
+function resetAllInputs() {
+  // Limpiar todos los títulos
+  DOM.titleInput.value = "";
+  DOM.titleInput2.value = "";
+  DOM.titleInput3.value = "";
+  DOM.titleInput4.value = "";
+
+  // Limpiar campos del modo dual (clásico)
+  DOM.questionsInput.value = "";
+  DOM.answersInput.value = "";
+
+  // Limpiar campo unificado
+  DOM.unifiedTextarea.value = "";
+  DOM.unifiedPreview.classList.add("hidden");
+  DOM.unifiedCount.textContent = "0";
+
+  // Limpiar editor visual por pares (dejar solo una fila vacía)
+  DOM.pairsEditor.innerHTML = `
+    <div class="pair-row">
+      <input type="text" class="pair-question" placeholder="Pregunta" />
+      <input type="text" class="pair-answer" placeholder="Respuesta" />
+      <button class="pair-remove" aria-label="Eliminar par">✕</button>
+    </div>`;
+  // Re-asignar eventos a la fila inicial
+  DOM.pairsEditor.querySelector(".pair-remove").addEventListener("click", function () {
+    this.closest(".pair-row").remove();
+    updatePreviewBtn();
+  });
+  DOM.pairsEditor.querySelectorAll("input").forEach((input) => {
+    input.addEventListener("input", updatePreviewBtn);
+  });
+
+  // Limpiar carga de archivo
+  DOM.fileInput.value = "";
+  DOM.filePreview.classList.add("hidden");
+  DOM.fileCount.textContent = "0";
+  window._fileData = null;
+
+  // Ocultar vista previa y limpiar error
+  document.getElementById("previewArea").classList.add("hidden");
+  document.getElementById("previewBtn").classList.add("hidden");
+  document.getElementById("previewBtn").textContent = "👁️ Vista Previa";
+  clearError();
+}
+
+// =============================================
 // Reset
 // =============================================
 
 async function restartApp() {
+REPLACE
  StateManager.reset(); isPaused = false;
  DOM.chatContainer.innerHTML = "";
  DOM.progressBar.style.width = "0%"; DOM.scoreDisplay.textContent = "🎯 0"; DOM.streakDisplay.textContent = "0";
@@ -1862,6 +1912,8 @@ function setupEventListeners() {
  document.getElementById("soundToggleBtn").addEventListener("click", () => { SoundState.toggle(); });
  document.getElementById("skipBtn").addEventListener("click", handleSkip);
  document.getElementById("previewBtn").addEventListener("click", togglePreview);
+
+ document.getElementById("resetInputsBtn").addEventListener("click", resetAllInputs);
 
  DOM.inputModeSelector.addEventListener("change", (e) => { switchInputMode(e.target.value); updatePreviewBtn(); });
  DOM.unifiedTextarea.addEventListener("input", () => {
