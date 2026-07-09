@@ -110,7 +110,9 @@ window.renderHistoryChart = async function () {
             callback: (v) => v + "%",
             font: { size: 10 },
           },
-          grid: { color: "rgba(255,255,255,0.06)" },
+                  grid: {
+          display: true // Activa la cuadrícula en el eje Y
+        },
         },
         x: {
           ticks: {
@@ -118,7 +120,7 @@ window.renderHistoryChart = async function () {
             font: { size: 10 },
             color: "#94a3b8",
           },
-          grid: { display: false },
+          grid: { display: true },
         },
       },
     },

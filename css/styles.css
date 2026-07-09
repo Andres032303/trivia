@@ -267,9 +267,9 @@ body {
 
 /* Botón de cerrar sesión en header */
 #logoutBtn {
-  background: none;
+  background: #dc2626;
   border: 1.5px solid #dc2626;
-  color: #dc2626;
+  color: #ffc7c7;
   padding: 0.35rem 1.1rem;
   border-radius: 10px;
   cursor: pointer;
@@ -281,7 +281,7 @@ body {
 }
 
 #logoutBtn:hover {
-  background: #dc2626;
+  background: #921c1c;
   color: #fff;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
 }
@@ -2327,9 +2327,8 @@ display: inline-flex;
 
 /* ===== LOGOUT BUTTON ===== */
 #logoutBtn {
-  background: none;
-  border: 1.5px solid var(--accent-red);
-  color: var(--accent-red);
+  background: var(--accent-red);
+  color: #fff;
   padding: 0.35rem 1.1rem;
   border-radius: 10px;
   cursor: pointer;
@@ -2341,7 +2340,7 @@ display: inline-flex;
 }
 
 #logoutBtn:hover {
-  background: var(--accent-red);
+  background: #921c1c;
   color: #fff;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
 }

@@ -546,7 +546,7 @@ const AuthManager = {
   const logoutBtn = document.getElementById("logoutBtn");
   if (user) {
    logoutBtn.classList.remove("hidden");
-   logoutBtn.textContent = `✘ ${capitalizeFirstLetter(user.username)}`;
+    logoutBtn.textContent = `✘ Cerrar sesión`;
   } else {
    logoutBtn.classList.add("hidden");
   }
