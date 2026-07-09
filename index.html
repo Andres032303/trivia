@@ -28,7 +28,7 @@
     <div id="app">
         <header id="appHeader">
             <div class="header-top">
-                <h1>Trivia Chat</h1>
+                <h1><i class="fas fa-puzzle-piece"></i> Trivia Chat</h1>
                 <button id="logoutBtn" class="hidden" title="Cerrar sesión"><i class="fas fa-door-open"></i> Salir</button>
             </div>
         </header>
@@ -64,7 +64,13 @@
                 </div>
 
                 <div id="rankingPanel" class="ranking-panel">
-                    <h3 class="ranking-title"><i class="fas fa-trophy" style="color: #f59e0b;font-size: 1.9rem;"></i> Ranking Global</h3>
+                    <div style="display: flex; justify-content: center;">
+
+                        <img src="/images/trophy.gif" alt="Trophy" class="ranking-trophy" width="150" height="150" style="margin-top:-10px" />
+                    </div>
+                    <h3 class="ranking-title">
+                        Ranking Global
+                    </h3>
                     <p class="ranking-subtitle">Top jugadores con más logros</p>
                     <div id="rankingList" class="ranking-list">
                         <div class="ranking-loading">Cargando ranking...</div>

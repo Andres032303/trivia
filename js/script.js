@@ -546,7 +546,7 @@ const AuthManager = {
   const logoutBtn = document.getElementById("logoutBtn");
   if (user) {
    logoutBtn.classList.remove("hidden");
-   logoutBtn.textContent = `✘ ${user.username}`;
+   logoutBtn.textContent = `✘ ${capitalizeFirstLetter(user.username)}`;
   } else {
    logoutBtn.classList.add("hidden");
   }
@@ -596,6 +596,11 @@ const AuthManager = {
 // =============================================
 // Utilidades
 // =============================================
+
+function capitalizeFirstLetter(str) {
+  if (!str) return str;
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
 
 function parseItems(text) {
  return text
@@ -1634,7 +1639,7 @@ async function handleLogin() {
   } else {
    result = await AuthManager.register(username, password);
   }
-  showLoginSuccess(_loginMode === "login" ? `✅ Bienvenido ${result.user.username}` : `✅ Usuario ${result.user.username} creado`);
+  showLoginSuccess(_loginMode === "login" ? `✅ Bienvenido ${capitalizeFirstLetter(result.user.username)}` : `✅ Usuario ${capitalizeFirstLetter(result.user.username)} creado`);
   // Pasar a la app
   setTimeout(() => {
    AuthManager.showApp();
@@ -1681,7 +1686,7 @@ async function fetchAndRenderRanking() {
 
 			const nameSpan = document.createElement("span");
 			nameSpan.className = "ranking-username";
-			nameSpan.textContent = player.username;
+			nameSpan.textContent = capitalizeFirstLetter(player.username);
 
 			const countSpan = document.createElement("span");
 			countSpan.className = "ranking-count";
@@ -1708,6 +1713,14 @@ async function fetchAndRenderRanking() {
 				});
 
 				infoDiv.appendChild(achContainer);
+			}
+
+			// Si es el #1, agregar confetti al hacer hover
+			if (player.position === 1) {
+				item.style.cursor = "pointer";
+				item.addEventListener("mouseenter", () => {
+					launchConfetti(40);
+				});
 			}
 
 			item.appendChild(posDiv);
@@ -1766,7 +1779,7 @@ async function renderProfileCard() {
   avatarEl.style.background = getAvatarColor(user.username);
 
   // Nombre
-  nameEl.textContent = user.username;
+  nameEl.textContent = capitalizeFirstLetter(user.username);
 
   // Logros (últimos 3)
   try {
